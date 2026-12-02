@@ -2,6 +2,7 @@
 
 import { useEffect, useReducer, useRef } from 'react';
 
+import { secondsUntil } from '@/lib/date-utils';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { TimerMode, TimerState } from '@/types';
 
@@ -14,15 +15,18 @@ interface TimerStateShape {
   mode: TimerMode;
   selectedCategory: string;
   pomodorosCompleted: number;
-  startedAt: number | null; // Timestamp for when the current running state began
+  // Wall-clock timestamp (ms) when the running timer reaches zero. Null unless running.
+  // timeLeft is always derived from this, so throttled or frozen background tabs
+  // (Dia, Arc, Chrome) catch up instead of drifting or stopping.
+  endsAt: number | null;
 }
 
-type TimerAction =
-  | { type: 'START'; payload: { categoryId: string } }
-  | { type: 'PAUSE' }
-  | { type: 'RESUME' }
+export type TimerAction =
+  | { type: 'START'; payload: { categoryId: string; now: number } }
+  | { type: 'PAUSE'; payload: { now: number } }
+  | { type: 'RESUME'; payload: { now: number } }
   | { type: 'RESET' }
-  | { type: 'TICK' }
+  | { type: 'TICK'; payload: { now: number } }
   | { type: 'COMPLETE' }
   | { type: 'SWITCH_MODE'; payload: { mode: TimerMode } }
   | { type: 'INITIALIZE'; payload: Partial<TimerStateShape> };
@@ -51,42 +55,49 @@ const initialState: TimerStateShape = {
   mode: 'pomodoro',
   selectedCategory: '',
   pomodorosCompleted: 0,
-  startedAt: null,
+  endsAt: null,
 };
 
 // 3. Reducer Function
-const timerReducer = (state: TimerStateShape, action: TimerAction): TimerStateShape => {
+export const timerReducer = (state: TimerStateShape, action: TimerAction): TimerStateShape => {
   switch (action.type) {
-    case 'START':
+    case 'START': {
+      const timeLeft = getInitialTime(state.mode);
       return {
         ...state,
         timerState: 'running',
         selectedCategory: action.payload.categoryId,
-        timeLeft: getInitialTime(state.mode),
-        startedAt: Date.now(),
+        timeLeft,
+        endsAt: action.payload.now + timeLeft * 1000,
       };
+    }
     case 'PAUSE':
+      if (state.timerState !== 'running') return state;
       return {
         ...state,
         timerState: 'paused',
-        startedAt: null,
+        timeLeft: state.endsAt ? secondsUntil(state.endsAt, action.payload.now) : state.timeLeft,
+        endsAt: null,
       };
     case 'RESUME':
+      if (state.timerState !== 'paused') return state;
       return {
         ...state,
         timerState: 'running',
-        startedAt: Date.now(),
+        endsAt: action.payload.now + state.timeLeft * 1000,
       };
     case 'RESET':
       return {
         ...initialState, // Reset to the very beginning
         timeLeft: getInitialTime('pomodoro'),
       };
-    case 'TICK':
-      return {
-        ...state,
-        timeLeft: state.timeLeft - 1,
-      };
+    case 'TICK': {
+      if (state.timerState !== 'running' || state.endsAt === null) return state;
+      const timeLeft = secondsUntil(state.endsAt, action.payload.now);
+      // Same object when nothing changed, so React skips the re-render.
+      if (timeLeft === state.timeLeft) return state;
+      return { ...state, timeLeft };
+    }
     case 'COMPLETE': {
       const isPomodoro = state.mode === 'pomodoro';
       const newPomodorosCompleted = isPomodoro
@@ -104,7 +115,7 @@ const timerReducer = (state: TimerStateShape, action: TimerAction): TimerStateSh
         mode: nextMode,
         timeLeft: getInitialTime(nextMode),
         pomodorosCompleted: newPomodorosCompleted,
-        startedAt: null,
+        endsAt: null,
       };
     }
     case 'SWITCH_MODE':
@@ -140,29 +151,46 @@ export function useTimer({ onPomodoroComplete, onTimerComplete }: UseTimerProps)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Run only once
 
-  // Main timer interval
+  // Main timer loop. The interval only decides how often we re-read the clock;
+  // the remaining time always comes from endsAt, so a throttled interval cannot
+  // make the timer fall behind.
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
+    if (state.timerState !== 'running') return;
 
-    if (state.timerState === 'running') {
-      interval = setInterval(() => {
-        dispatch({ type: 'TICK' });
-      }, 1000);
-    }
+    const tick = () => dispatch({ type: 'TICK', payload: { now: Date.now() } });
+    const interval = setInterval(tick, 250);
+
+    // Browsers throttle (and Dia/Chrome may freeze) background tabs. Re-sync as
+    // soon as the tab is visible or resumed instead of waiting for the next tick.
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('resume', tick);
+    window.addEventListener('focus', tick);
+    window.addEventListener('pageshow', tick);
+
+    tick();
 
     return () => {
-      if (interval) clearInterval(interval);
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('resume', tick);
+      window.removeEventListener('focus', tick);
+      window.removeEventListener('pageshow', tick);
     };
   }, [state.timerState]);
 
   // Handle timer completion
   useEffect(() => {
     if (state.timeLeft <= 0 && state.timerState === 'running') {
+      // Complete first so a failing callback (e.g. audio) can never leave the
+      // timer stuck at 00:00 in the running state.
+      dispatch({ type: 'COMPLETE' });
       if (state.mode === 'pomodoro') {
         onPomodoroComplete(state.selectedCategory);
       }
       onTimerComplete?.();
-      dispatch({ type: 'COMPLETE' });
     }
   }, [
     state.timeLeft,

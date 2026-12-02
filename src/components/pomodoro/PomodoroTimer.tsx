@@ -83,16 +83,16 @@ export function PomodoroTimer({
   const handleStart = () => {
     if (!selectedCategory) return;
     playSound('start');
-    dispatch({ type: 'START', payload: { categoryId: selectedCategory } });
+    dispatch({ type: 'START', payload: { categoryId: selectedCategory, now: Date.now() } });
   };
 
   const handlePause = () => {
-    dispatch({ type: 'PAUSE' });
+    dispatch({ type: 'PAUSE', payload: { now: Date.now() } });
   };
 
   const handleResume = () => {
     playSound('start');
-    dispatch({ type: 'RESUME' });
+    dispatch({ type: 'RESUME', payload: { now: Date.now() } });
   };
 
   const handleReset = () => {

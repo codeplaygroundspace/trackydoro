@@ -1,4 +1,9 @@
 // Timer formatting
+// Whole seconds remaining until endsAt (ms timestamp), rounded up so the display
+// shows 00:01 until the very end, never below zero.
+export const secondsUntil = (endsAt: number, now: number): number =>
+  Math.max(0, Math.ceil((endsAt - now) / 1000));
+
 export const formatTime = (seconds: number): string => {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
