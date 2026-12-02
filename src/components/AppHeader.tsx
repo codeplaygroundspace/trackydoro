@@ -3,11 +3,7 @@
 import { Clock3 } from 'lucide-react';
 import Link from 'next/link';
 
-interface AppHeaderProps {
-  isHomePage?: boolean;
-}
-
-export default function AppHeader({ isHomePage = true }: AppHeaderProps) {
+export default function AppHeader() {
   return (
     <div className="flex items-center justify-between mb-8">
       <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">

@@ -10,8 +10,7 @@ import {
   WeeklyTimeDistribution,
 } from '@/components/analytics';
 import { CategoryForm, CategoryGrid } from '@/components/categories';
-import Footer from '@/components/Footer';
-import PageHeader from '@/components/PageHeader';
+import { AppLayout } from '@/components/layouts';
 import { ConfirmDialog, Modal } from '@/components/ui';
 import { CategoryGridSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useAppLoading } from '@/hooks';
@@ -251,84 +250,74 @@ export default function AnalyticsPage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Main background */}
-      <div className="fixed inset-0 bg-background"></div>
+    <AppLayout>
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pb-8">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-foreground">Analytics</h1>
+          <p className="text-sm text-muted-foreground mt-1">{getCurrentMonthYear()}</p>
+        </div>
 
-      <main className="flex-grow text-foreground p-4 md:p-8 relative">
-        <div className="max-w-7xl mx-auto">
-          <PageHeader />
-
-          <div className="max-w-7xl mx-auto">
-            <div className="mb-8">
-              <h1 className="text-2xl font-bold text-foreground">Analytics</h1>
-              <p className="text-sm text-muted-foreground mt-1">{getCurrentMonthYear()}</p>
+        {!isLoading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Left Column: Projects */}
+            <div className="lg:col-span-1 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-border/20">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-semibold text-foreground">
+                    Projects ({categories.length})
+                  </h2>
+                  <button
+                    onClick={() => setShowAddCategory(true)}
+                    className="flex items-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer text-sm font-medium"
+                    aria-label="Add new category (Cmd/Ctrl+N)"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add
+                  </button>
+                </div>
+                <CategoryGrid
+                  categories={categories}
+                  categoryData={categoryData}
+                  editingCategory={editingCategory}
+                  onEdit={setEditingCategory}
+                  onDelete={setDeletingCategory}
+                  onReorder={reorderCategories}
+                  editForm={(category: Category) => (
+                    <CategoryForm
+                      initialValues={category}
+                      onSubmit={(name, colorKey, target) => {
+                        updateCategory(category.id, name, colorKey, target);
+                        setEditingCategory(null);
+                      }}
+                      onCancel={() => setEditingCategory(null)}
+                    />
+                  )}
+                />
+              </div>
             </div>
 
-            {!isLoading ? (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Left Column: Projects */}
-                <div className="lg:col-span-1 space-y-6">
-                  <div className="bg-card/50 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-border/20">
-                    <div className="flex items-center justify-between mb-4">
-                      <h2 className="text-lg font-semibold text-foreground">
-                        Projects ({categories.length})
-                      </h2>
-                      <button
-                        onClick={() => setShowAddCategory(true)}
-                        className="flex items-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer text-sm font-medium"
-                        aria-label="Add new category (Cmd/Ctrl+N)"
-                      >
-                        <Plus className="w-4 h-4" />
-                        Add
-                      </button>
-                    </div>
-                    <CategoryGrid
-                      categories={categories}
-                      categoryData={categoryData}
-                      editingCategory={editingCategory}
-                      onEdit={setEditingCategory}
-                      onDelete={setDeletingCategory}
-                      onReorder={reorderCategories}
-                      editForm={(category: Category) => (
-                        <CategoryForm
-                          initialValues={category}
-                          onSubmit={(name, colorKey, target) => {
-                            updateCategory(category.id, name, colorKey, target);
-                            setEditingCategory(null);
-                          }}
-                          onCancel={() => setEditingCategory(null)}
-                        />
-                      )}
-                    />
-                  </div>
-                </div>
-
-                {/* Right Column: Analytics */}
-                <div className="lg:col-span-2 space-y-6">
-                  {/* Today's Summary */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <StatCard title="Focus Time" value={todaysStats.focusTime} icon="⏱️" />
-                    <StatCard title="Pomodoros" value={todaysStats.pomodoros} icon="🍅" />
-                    <StatCard title="Projects" value={todaysStats.projects} icon="📝" />
-                    <StatCard title="Streak" value={todaysStats.streak} icon="🔥" />
-                  </div>
-
-                  {/* Charts */}
-                  <WeeklyChart data={weeklyData} />
-                  <WeeklyTimeDistribution data={projectData} />
-                  <PeakProductivityTimes data={hourlyData} />
-                </div>
+            {/* Right Column: Analytics */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Today's Summary */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <StatCard title="Focus Time" value={todaysStats.focusTime} icon="⏱️" />
+                <StatCard title="Pomodoros" value={todaysStats.pomodoros} icon="🍅" />
+                <StatCard title="Projects" value={todaysStats.projects} icon="📝" />
+                <StatCard title="Streak" value={todaysStats.streak} icon="🔥" />
               </div>
-            ) : (
-              <div className="space-y-6">
-                <CategoryGridSkeleton />
-              </div>
-            )}
+
+              {/* Charts */}
+              <WeeklyChart data={weeklyData} />
+              <WeeklyTimeDistribution data={projectData} />
+              <PeakProductivityTimes data={hourlyData} />
+            </div>
           </div>
-        </div>
-        <Footer />
-      </main>
+        ) : (
+          <div className="space-y-6">
+            <CategoryGridSkeleton />
+          </div>
+        )}
+      </div>
 
       {/* Add Project Modal */}
       <Modal isOpen={showAddCategory} onClose={() => setShowAddCategory(false)}>
@@ -356,6 +345,6 @@ export default function AnalyticsPage() {
         }
         confirmText="Delete"
       />
-    </div>
+    </AppLayout>
   );
 }

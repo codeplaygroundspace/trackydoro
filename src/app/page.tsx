@@ -5,6 +5,8 @@ import { useCallback, useState } from 'react';
 import { AppMenu } from '@/components/AppMenu';
 import { AppLayout } from '@/components/layouts';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
+import { Settings } from '@/components/Settings';
+import { KeyboardShortcuts, Modal } from '@/components/ui';
 import { TimerSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useAppLoading } from '@/hooks';
 import { useGlobalKeyboardShortcuts, useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -87,13 +89,14 @@ export default function Home() {
   return (
     <AppLayout
       showFooter={false}
-      onKeyboardShortcuts={() => setShowKeyboardShortcuts(true)}
-      onSettings={() => setShowSettings(true)}
-      showKeyboardShortcutsModal={showKeyboardShortcuts}
-      showSettingsModal={showSettings}
-      onCloseKeyboardShortcuts={() => setShowKeyboardShortcuts(false)}
-      onCloseSettings={() => setShowSettings(false)}
-      isHomePage={true}
+      menu={
+        currentTimerState !== 'running' && (
+          <AppMenu
+            onSettings={() => setShowSettings(true)}
+            onKeyboardShortcuts={() => setShowKeyboardShortcuts(true)}
+          />
+        )
+      }
     >
       {/* Timer section - calculated height excluding header */}
       <div className="flex flex-col items-center">
@@ -115,14 +118,14 @@ export default function Home() {
             />
           )}
         </div>
-
-        {currentTimerState !== 'running' && (
-          <AppMenu
-            onSettings={() => setShowSettings(true)}
-            onKeyboardShortcuts={() => setShowKeyboardShortcuts(true)}
-          />
-        )}
       </div>
+
+      <Modal isOpen={showKeyboardShortcuts} onClose={() => setShowKeyboardShortcuts(false)}>
+        <KeyboardShortcuts onClose={() => setShowKeyboardShortcuts(false)} />
+      </Modal>
+      <Modal isOpen={showSettings} onClose={() => setShowSettings(false)}>
+        <Settings onClose={() => setShowSettings(false)} />
+      </Modal>
     </AppLayout>
   );
 }

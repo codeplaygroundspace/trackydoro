@@ -3,30 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /**
- * BASE COLOR TOKENS
- * Core color values used throughout the application
+ * CHART COLOR TOKENS
  */
 :root {
-  /* Core UI Colors */
-  --yellow-50: oklch(98.7% 0.026 102.212);
-  --sky-200: oklch(68.426% 0.09948 19.913);
-  --sky-300: oklch(39.042% 0.00004 271.152);
-  --sky-700: oklch(28.498% 0.03865 296.991);
-  --sky-900: oklch(29.657% 0.01086 293.316);
-  --sky-950: oklch(26.081% 0.0271 304.103);
-
-  --blue-500: oklch(60.16% 0.24 265.52);
-
-  --red-800: oklch(46.67% 0.15614 14.793);
-
-  /* Previously hardcoded colors now as base tokens */
-  --cream-50: oklch(71.811% 0.07708 4.282); /* previously hardcoded primary */
-  --gray-600: oklch(45% 0.02 0); /* previously hardcoded muted */
-  --gray-300: oklch(80% 0.02 0); /* previously hardcoded muted-foreground */
-  --teal-700: oklch(45.732% 0.07872 164.794); /* previously hardcoded accent */
-  --gray-400: oklch(60% 0.04 0); /* previously hardcoded ring */
-
-  /* Chart Colors */
   --chart-accent-color: oklch(67.475% 0.17721 41.67);
   --chart-grid-color: oklch(54.553% 0.07018 44.408);
 }
@@ -50,8 +29,8 @@
 
 /**
  * THEME VARIABLES
- * Black and white palette (shadcn neutral). Light is the default; the `dark`
- * class on <html> switches to dark. The toggle in the toolbar sets it.
+ * Black and white palette (shadcn neutral). `:root` holds light, the `dark`
+ * class on <html> switches to dark (the default). The theme switch sets it.
  */
 :root {
   /* Core UI */
@@ -179,7 +158,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-sky-700: var(--sky-700);
   --color-glass: var(--glass);
   --color-glass-hover: var(--glass-hover);
   --color-glass-border: var(--glass-border);
