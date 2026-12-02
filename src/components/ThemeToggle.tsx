@@ -9,7 +9,7 @@ import { getTheme, setTheme, subscribeTheme, type Theme } from '@/lib/theme';
 // Glass light switch: a glowing yellow knob means light mode is on.
 // Slide it across and it dims to dark glass with a moon for dark mode.
 
-const KNOB_TRAVEL = 24; // track 56px - knob 24px - 2 x 4px padding
+const KNOB_TRAVEL = 32; // track 72px - knob 32px - 2 x 4px padding
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore<Theme>(subscribeTheme, getTheme, () => 'dark');
@@ -29,7 +29,7 @@ export function ThemeToggle() {
       aria-label="Light mode"
       title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
       onClick={() => setTheme(isLight ? 'dark' : 'light')}
-      className="glass relative h-8 w-14 shrink-0 cursor-pointer overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="glass relative h-10 w-[72px] shrink-0 cursor-pointer overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* Warm ambient spill across the track when the light is on */}
       <motion.span
@@ -46,7 +46,7 @@ export function ThemeToggle() {
 
       <motion.span
         aria-hidden="true"
-        className="absolute left-1 top-1 size-6 rounded-full"
+        className="absolute left-1 top-1 size-8 rounded-full"
         initial={false}
         animate={{ x: isLight ? 0 : KNOB_TRAVEL }}
         transition={spring}
@@ -60,7 +60,7 @@ export function ThemeToggle() {
             boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.5)',
           }}
         >
-          <Moon className="size-3" />
+          <Moon className="size-4" />
         </span>
 
         {/* Light knob: glowing yellow, fades in over the dark one */}
@@ -76,7 +76,7 @@ export function ThemeToggle() {
           animate={{ opacity: isLight ? 1 : 0, scale: isLight ? 1 : 0.85 }}
           transition={fade}
         >
-          <Sun className="size-3" />
+          <Sun className="size-4" />
         </motion.span>
       </motion.span>
     </button>

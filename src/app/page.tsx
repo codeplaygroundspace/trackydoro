@@ -125,7 +125,7 @@ export default function Home() {
 
         {currentTimerState !== 'running' && (
           <div className="fixed bottom-0 left-0 right-0 z-10 py-6 px-4 md:px-8">
-            <div className="max-w-7xl mx-auto flex justify-end">
+            <div className="max-w-7xl mx-auto flex items-center justify-end gap-2">
               <div className="glass flex items-center gap-0.5 rounded-full p-1">
                 <button
                   onClick={() => setShowKeyboardShortcuts(true)}
@@ -153,10 +153,9 @@ export default function Home() {
                 >
                   <ChartNoAxesColumn className="w-4 h-4" />
                 </button>
-
-                <span aria-hidden="true" className="mx-1 h-5 w-px bg-glass-border" />
-                <ThemeToggle />
               </div>
+
+              <ThemeToggle />
             </div>
           </div>
         )}
