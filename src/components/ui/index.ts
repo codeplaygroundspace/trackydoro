@@ -4,7 +4,6 @@ export { Modal } from './Modal';
 export {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,

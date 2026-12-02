@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils';
 // shadcn-style Select built on Radix, styled as dark frosted glass.
 
 export const Select = SelectPrimitive.Root;
-export const SelectGroup = SelectPrimitive.Group;
 export const SelectValue = SelectPrimitive.Value;
 
 export function SelectTrigger({
