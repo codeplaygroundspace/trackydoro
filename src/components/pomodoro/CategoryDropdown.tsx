@@ -27,7 +27,7 @@ export function CategoryDropdown({
       disabled={timerState !== 'idle'}
     >
       <SelectTrigger aria-label="Select project for timer">
-        <SelectValue placeholder="Select a project" />
+        <SelectValue placeholder="What're you going to be working on?" />
       </SelectTrigger>
       <SelectContent>
         {categories.map((cat) => (
