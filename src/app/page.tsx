@@ -12,6 +12,9 @@ import { useGlobalKeyboardShortcuts, useKeyboardShortcuts } from '@/hooks/useKey
 import { useStore } from '@/store/useStore';
 import { TimerState } from '@/types';
 
+const toolbarButton =
+  'flex items-center justify-center size-10 rounded-full text-neutral-300 cursor-pointer outline-none transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:ring-2 focus-visible:ring-white/50';
+
 export default function Home() {
   const router = useRouter();
 
@@ -121,33 +124,33 @@ export default function Home() {
 
         {currentTimerState !== 'running' && (
           <div className="fixed bottom-0 left-0 right-0 z-10 py-6 px-4 md:px-8">
-            <div className="max-w-7xl mx-auto flex justify-center">
-              <div className="flex items-center gap-3 bg-card/30 backdrop-blur-sm p-3 rounded-full shadow-lg">
+            <div className="max-w-7xl mx-auto flex justify-end">
+              <div className="flex items-center gap-1 rounded-full p-1.5 border border-white/10 bg-white/[0.04] backdrop-blur-md shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_8px_24px_-12px_rgb(0_0_0/0.8)]">
                 <button
                   onClick={() => setShowKeyboardShortcuts(true)}
-                  className="hidden sm:flex bg-card hover:bg-card/70 p-3 rounded-full transition-all duration-200 cursor-pointer"
+                  className={`hidden sm:flex ${toolbarButton}`}
                   aria-label="View keyboard shortcuts (Press ? key)"
                   title="Keyboard shortcuts (?)"
                 >
-                  <OutlineKeyboard className="w-5 h-5 text-primary" />
+                  <OutlineKeyboard className="w-5 h-5" />
                 </button>
 
                 <button
                   onClick={() => setShowSettings(true)}
-                  className="bg-card hover:bg-card/70 p-3 rounded-full transition-all duration-200 cursor-pointer"
+                  className={toolbarButton}
                   aria-label="Open settings"
                   title="Settings"
                 >
-                  <GearIcon className="w-5 h-5 text-primary" />
+                  <GearIcon className="w-5 h-5" />
                 </button>
 
                 <button
                   onClick={() => router.push('/analytics')}
-                  className="bg-card hover:bg-card/70 p-3 rounded-full transition-all duration-200 cursor-pointer"
+                  className={toolbarButton}
                   aria-label="View analytics"
                   title="Analytics"
                 >
-                  <AnalyticsIcon className="w-5 h-5 text-primary" />
+                  <AnalyticsIcon className="w-5 h-5" />
                 </button>
               </div>
             </div>
