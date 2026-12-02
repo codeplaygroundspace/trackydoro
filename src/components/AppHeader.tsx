@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-import { Clock3 } from '@/components/icons';
+import { Clock3 } from 'lucide-react';
 import NavMenu from '@/components/NavMenu';
 
 interface AppHeaderProps {

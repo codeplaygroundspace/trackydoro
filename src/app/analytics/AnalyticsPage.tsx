@@ -10,7 +10,7 @@ import {
 } from '@/components/analytics';
 import { CategoryForm, CategoryGrid } from '@/components/categories';
 import Footer from '@/components/Footer';
-import { PlusIcon } from '@/components/icons';
+import { Plus } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import { ConfirmDialog, Modal } from '@/components/ui';
 import { CategoryGridSkeleton } from '@/components/ui/LoadingSkeleton';
@@ -279,7 +279,7 @@ export default function AnalyticsPage() {
                         className="flex items-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer text-sm font-medium"
                         aria-label="Add new category (Cmd/Ctrl+N)"
                       >
-                        <PlusIcon className="w-4 h-4" />
+                        <Plus className="w-4 h-4" />
                         Add
                       </button>
                     </div>

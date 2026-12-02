@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useSyncExternalStore } from 'react';
 
-import { MoonIcon, SunIcon } from '@/components/icons';
+import { Moon, Sun } from 'lucide-react';
 import { getTheme, setTheme, subscribeTheme, type Theme } from '@/lib/theme';
 
 // Glass light switch: a glowing yellow knob means light mode is on.
@@ -60,7 +60,7 @@ export function ThemeToggle() {
             boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.5)',
           }}
         >
-          <MoonIcon className="size-3" />
+          <Moon className="size-3" />
         </span>
 
         {/* Light knob: glowing yellow, fades in over the dark one */}
@@ -76,7 +76,7 @@ export function ThemeToggle() {
           animate={{ opacity: isLight ? 1 : 0, scale: isLight ? 1 : 0.85 }}
           transition={fade}
         >
-          <SunIcon className="size-3" />
+          <Sun className="size-3" />
         </motion.span>
       </motion.span>
     </button>
