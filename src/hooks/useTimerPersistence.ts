@@ -1,5 +1,6 @@
 'use client';
 
+import { secondsUntil } from '@/lib/date-utils';
 import { TimerMode, TimerState } from '@/types';
 
 // This schema must be compatible with TimerStateShape in useTimer.ts
@@ -9,7 +10,28 @@ export interface TimerSession {
   mode: TimerMode;
   selectedCategory: string;
   pomodorosCompleted: number;
-  startedAt: number | null;
+  endsAt: number | null;
+}
+
+// Older saved sessions stored startedAt instead of endsAt.
+type StoredSession = Partial<TimerSession> & { startedAt?: number | null };
+
+export function restoreSession(saved: StoredSession, now: number): Partial<TimerSession> {
+  const { startedAt: _legacy, ...session } = saved;
+
+  if (session.timerState === 'running') {
+    if (typeof session.endsAt === 'number') {
+      // Time kept passing while the page was closed, discarded or frozen.
+      session.timeLeft = secondsUntil(session.endsAt, now);
+    } else {
+      // Legacy session without an end time: continue from the last saved value.
+      session.endsAt = now + (session.timeLeft ?? 0) * 1000;
+    }
+  } else {
+    session.endsAt = null;
+  }
+
+  return session;
 }
 
 export function useTimerPersistence() {
@@ -25,23 +47,7 @@ export function useTimerPersistence() {
     try {
       const saved = localStorage.getItem('timerSession');
       if (!saved) return null;
-
-      const session = JSON.parse(saved) as TimerSession;
-
-      // If timer was running when page was closed, calculate accurate remaining time
-      if (session.timerState === 'running' && session.startedAt) {
-        const elapsedSinceSave = Math.floor((Date.now() - session.startedAt) / 1000);
-        const adjustedTimeLeft = Math.max(0, session.timeLeft - elapsedSinceSave);
-
-        // If timer would have finished, set to 1 to trigger completion effect on next tick
-        session.timeLeft = adjustedTimeLeft > 0 ? adjustedTimeLeft : 1;
-      }
-
-      // When loading, the timer is not running yet, so we reset startedAt.
-      // The RESUME action in the reducer will set a new one if the user continues.
-      session.startedAt = null;
-
-      return session;
+      return restoreSession(JSON.parse(saved) as StoredSession, Date.now());
     } catch (error) {
       console.error('Error loading timer session:', error);
       clearSession(); // Clear corrupted data
