@@ -1,9 +1,9 @@
 import './globals.css';
 
 import type { Metadata } from 'next';
+import { GeistSans } from 'geist/font/sans';
 import {
   Fira_Code,
-  Open_Sans,
   Orbitron,
   Press_Start_2P,
   Rubik_Mono_One,
@@ -12,12 +12,6 @@ import {
 } from 'next/font/google';
 
 import { CloudSyncProvider } from '@/components/CloudSyncProvider';
-
-const openSans = Open_Sans({
-  subsets: ['latin'],
-  variable: '--font-open-sans',
-  fallback: ['ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-});
 
 const pressStart2P = Press_Start_2P({
   weight: '400',
@@ -172,7 +166,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${openSans.variable} ${pressStart2P.variable} ${orbitron.variable} ${rubikMonoOne.variable} ${shareTechMono.variable} ${vt323.variable} ${firaCode.variable} dark`}
+      className={`${GeistSans.variable} ${pressStart2P.variable} ${orbitron.variable} ${rubikMonoOne.variable} ${shareTechMono.variable} ${vt323.variable} ${firaCode.variable} dark`}
     >
       <head>
         <link rel="manifest" href="/manifest.json" />
@@ -223,7 +217,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${openSans.className} antialiased`}>
+      <body className={`${GeistSans.className} antialiased`}>
         <CloudSyncProvider>{children}</CloudSyncProvider>
       </body>
     </html>

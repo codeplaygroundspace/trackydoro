@@ -62,8 +62,8 @@
   --popover-foreground: var(--yellow-50);
 
   /* Interactive Elements */
-  --primary: var(--cream-50);
-  --primary-foreground: var(--yellow-50);
+  --primary: oklch(0.97 0 0);
+  --primary-foreground: oklch(0.17 0 0);
 
   --secondary: var(--sky-700);
   --secondary-foreground: var(--yellow-50);
@@ -85,7 +85,7 @@
   --radius: 0.5rem;
 
   /* Fonts */
-  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-timer: var(--font-press-start-2p), ui-monospace, monospace;
   --font-mono:
     ui-monospace, SFMono-Regular, 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
