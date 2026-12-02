@@ -22,6 +22,15 @@ export const useKeyboardShortcuts = (shortcuts: KeyboardShortcut[], enabled: boo
         event.target instanceof HTMLTextAreaElement ||
         event.target instanceof HTMLSelectElement;
 
+      // Space and Enter belong to the focused control (buttons, switches, the
+      // project dropdown, links), so don't run page shortcuts like start/pause.
+      const isFocusedControl =
+        event.target instanceof Element &&
+        event.target.closest(
+          'button, a[href], [role="button"], [role="switch"], [role="combobox"], [role="option"], [role="menuitem"]',
+        ) !== null;
+      const isActivationKey = event.key === ' ' || event.key === 'Enter';
+
       shortcuts.forEach((shortcut) => {
         if (!shortcut.key) return;
         const keyMatches =
@@ -40,6 +49,7 @@ export const useKeyboardShortcuts = (shortcuts: KeyboardShortcut[], enabled: boo
         if (ctrlMatch && cmdMatch && shiftMatch && altMatch) {
           // Skip shortcuts when typing in text fields unless explicitly allowed
           if (isTextInput && !shortcut.key.includes('Escape')) return;
+          if (isFocusedControl && isActivationKey) return;
 
           if (shortcut.preventDefault !== false) {
             event.preventDefault();

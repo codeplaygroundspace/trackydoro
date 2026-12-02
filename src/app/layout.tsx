@@ -1,63 +1,11 @@
 import './globals.css';
 
+import { GeistMono } from 'geist/font/mono';
+import { GeistSans } from 'geist/font/sans';
 import type { Metadata } from 'next';
-import {
-  Fira_Code,
-  Open_Sans,
-  Orbitron,
-  Press_Start_2P,
-  Rubik_Mono_One,
-  Share_Tech_Mono,
-  VT323,
-} from 'next/font/google';
 
 import { CloudSyncProvider } from '@/components/CloudSyncProvider';
-
-const openSans = Open_Sans({
-  subsets: ['latin'],
-  variable: '--font-open-sans',
-  fallback: ['ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-});
-
-const pressStart2P = Press_Start_2P({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-press-start-2p',
-  fallback: ['ui-monospace', 'monospace'],
-});
-
-const orbitron = Orbitron({
-  subsets: ['latin'],
-  variable: '--font-orbitron',
-  fallback: ['ui-monospace', 'monospace'],
-});
-
-const rubikMonoOne = Rubik_Mono_One({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-rubik-mono-one',
-  fallback: ['ui-monospace', 'monospace'],
-});
-
-const shareTechMono = Share_Tech_Mono({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-share-tech-mono',
-  fallback: ['ui-monospace', 'monospace'],
-});
-
-const vt323 = VT323({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-vt323',
-  fallback: ['ui-monospace', 'monospace'],
-});
-
-const firaCode = Fira_Code({
-  subsets: ['latin'],
-  variable: '--font-fira-code',
-  fallback: ['ui-monospace', 'monospace'],
-});
+import { themeInitScript } from '@/lib/theme';
 
 export const viewport = {
   width: 'device-width',
@@ -66,7 +14,7 @@ export const viewport = {
   userScalable: false,
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#303c62' },
+    { media: '(prefers-color-scheme: dark)', color: '#141414' },
   ],
 };
 
@@ -172,14 +120,13 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${openSans.variable} ${pressStart2P.variable} ${orbitron.variable} ${rubikMonoOne.variable} ${shareTechMono.variable} ${vt323.variable} ${firaCode.variable} dark`}
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/icon-192.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <meta name="robots" content="index, follow" />
         <meta
           name="googlebot"
@@ -223,7 +170,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${openSans.className} antialiased`}>
+      <body className={`${GeistSans.className} antialiased`}>
         <CloudSyncProvider>{children}</CloudSyncProvider>
       </body>
     </html>

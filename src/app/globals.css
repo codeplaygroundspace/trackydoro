@@ -1,30 +1,11 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /**
- * BASE COLOR TOKENS
- * Core color values used throughout the application
+ * CHART COLOR TOKENS
  */
 :root {
-  /* Core UI Colors */
-  --yellow-50: oklch(98.7% 0.026 102.212);
-  --sky-200: oklch(68.426% 0.09948 19.913);
-  --sky-300: oklch(39.042% 0.00004 271.152);
-  --sky-700: oklch(28.498% 0.03865 296.991);
-  --sky-900: oklch(29.657% 0.01086 293.316);
-  --sky-950: oklch(26.081% 0.0271 304.103);
-
-  --blue-500: oklch(60.16% 0.24 265.52);
-
-  --red-800: oklch(46.67% 0.15614 14.793);
-
-  /* Previously hardcoded colors now as base tokens */
-  --cream-50: oklch(71.811% 0.07708 4.282); /* previously hardcoded primary */
-  --gray-600: oklch(45% 0.02 0); /* previously hardcoded muted */
-  --gray-300: oklch(80% 0.02 0); /* previously hardcoded muted-foreground */
-  --teal-700: oklch(45.732% 0.07872 164.794); /* previously hardcoded accent */
-  --gray-400: oklch(60% 0.04 0); /* previously hardcoded ring */
-
-  /* Chart Colors */
   --chart-accent-color: oklch(67.475% 0.17721 41.67);
   --chart-grid-color: oklch(54.553% 0.07018 44.408);
 }
@@ -48,47 +29,109 @@
 
 /**
  * THEME VARIABLES
- * Semantic color mappings for the application
+ * Black and white palette (shadcn neutral). `:root` holds light, the `dark`
+ * class on <html> switches to dark (the default). The theme switch sets it.
  */
 :root {
   /* Core UI */
-  --background: var(--sky-950);
-  --foreground: var(--yellow-50);
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.145 0 0);
 
-  --card: var(--sky-900);
-  --card-foreground: var(--yellow-50);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
 
-  --popover: var(--sky-900);
-  --popover-foreground: var(--yellow-50);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
 
   /* Interactive Elements */
-  --primary: var(--cream-50);
-  --primary-foreground: var(--yellow-50);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
 
-  --secondary: var(--sky-700);
-  --secondary-foreground: var(--yellow-50);
+  --secondary: oklch(0.955 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
 
-  --muted: var(--gray-600);
-  --muted-foreground: var(--gray-300);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.5 0 0);
 
-  --accent: var(--teal-700);
-  --accent-foreground: var(--yellow-50);
+  --accent: oklch(0.205 0 0);
+  --accent-foreground: oklch(0.985 0 0);
 
-  --destructive: var(--red-800);
-  --destructive-foreground: var(--yellow-50);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
 
   /* Borders and Focus */
-  --border: var(--sky-300);
-  --input: var(--sky-700);
-  --ring: var(--gray-400);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.97 0 0);
+  --ring: oklch(0.145 0 0 / 0.4);
+
+  /* Frosted glass surfaces (toolbar, dropdown) */
+  --glass: oklch(1 0 0 / 0.55);
+  --glass-hover: oklch(1 0 0 / 0.85);
+  --glass-border: oklch(0 0 0 / 0.1);
+  --glass-border-hover: oklch(0 0 0 / 0.18);
+  --glass-highlight: oklch(1 0 0 / 0.9);
+  --glass-shadow: oklch(0 0 0 / 0.18);
+  --glass-popover: oklch(1 0 0 / 0.75);
+  --glass-item-hover: oklch(0 0 0 / 0.06);
+
+  /* App background grid */
+  --grid-line: oklch(0 0 0 / 0.06);
+  --grid-spot-1: oklch(1 0 0);
+  --grid-spot-2: oklch(0.975 0 0);
+  --grid-spot-3: oklch(0.93 0 0);
 
   --radius: 0.5rem;
 
   /* Fonts */
-  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-timer: var(--font-press-start-2p), ui-monospace, monospace;
-  --font-mono:
-    ui-monospace, SFMono-Regular, 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  --font-timer: var(--font-mono);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.17 0 0);
+  --foreground: oklch(0.985 0 0);
+
+  --card: oklch(0.21 0 0);
+  --card-foreground: oklch(0.985 0 0);
+
+  --popover: oklch(0.21 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --primary: oklch(0.97 0 0);
+  --primary-foreground: oklch(0.17 0 0);
+
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.17 0 0);
+
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --border: oklch(1 0 0 / 0.12);
+  --input: oklch(1 0 0 / 0.08);
+  --ring: oklch(0.97 0 0 / 0.5);
+
+  --glass: oklch(1 0 0 / 0.04);
+  --glass-hover: oklch(1 0 0 / 0.07);
+  --glass-border: oklch(1 0 0 / 0.1);
+  --glass-border-hover: oklch(1 0 0 / 0.2);
+  --glass-highlight: oklch(1 0 0 / 0.08);
+  --glass-shadow: oklch(0 0 0 / 0.8);
+  --glass-popover: oklch(0.21 0 0 / 0.7);
+  --glass-item-hover: oklch(1 0 0 / 0.08);
+
+  --grid-line: oklch(1 0 0 / 0.07);
+  --grid-spot-1: oklch(0.25 0 0);
+  --grid-spot-2: oklch(0.19 0 0);
+  --grid-spot-3: oklch(0.13 0 0);
 }
 
 /**
@@ -115,7 +158,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-sky-700: var(--sky-700);
+  --color-glass: var(--glass);
+  --color-glass-hover: var(--glass-hover);
+  --color-glass-border: var(--glass-border);
+  --color-glass-border-hover: var(--glass-border-hover);
+  --color-glass-popover: var(--glass-popover);
+  --color-glass-item-hover: var(--glass-item-hover);
 }
 
 /**
@@ -123,6 +171,86 @@
  */
 body {
   @apply bg-background text-foreground;
+}
+
+/* App background: soft spotlight with a faint grid (colours per theme) */
+.bg-grid {
+  --grid-size: 128px;
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    radial-gradient(
+      ellipse 70% 60% at 50% 40%,
+      var(--grid-spot-1) 0%,
+      var(--grid-spot-2) 45%,
+      var(--grid-spot-3) 100%
+    );
+  background-size:
+    var(--grid-size) var(--grid-size),
+    var(--grid-size) var(--grid-size),
+    100% 100%;
+  background-position: center;
+}
+
+/* Shared frosted glass surface */
+.glass {
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 24px -12px var(--glass-shadow);
+}
+
+/* Dropdown open/close animation (Radix sets data-state) */
+@keyframes select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@keyframes select-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+.select-content {
+  transform-origin: var(--radix-select-content-transform-origin);
+}
+.menu-content {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+.menu-content[data-state='open'] {
+  animation: menu-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.menu-content[data-state='closed'] {
+  animation: menu-out 120ms ease-in forwards;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+.select-content[data-state='open'] {
+  animation: select-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.select-content[data-state='closed'] {
+  animation: select-out 120ms ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-content[data-state],
+  .menu-content[data-state] {
+    animation: none;
+  }
 }
 
 /* Smooth transitions */

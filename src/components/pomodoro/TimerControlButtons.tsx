@@ -1,6 +1,7 @@
 'use client';
 
-import { PauseIcon, PlayIcon, ResetIcon } from '@/components/icons';
+import { Pause, Play, RotateCcw } from 'lucide-react';
+
 import { TimerState } from '@/types';
 
 interface TimerControlButtonsProps {
@@ -32,11 +33,11 @@ export function TimerControlButtons({
               onClick={onStart}
               disabled={!selectedCategory}
               className={
-                'bg-white/40 hover:bg-white/20 text-white rounded-full font-semibold transition-all duration-200 transform shadow-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none w-16 h-16 flex items-center justify-center'
+                'bg-primary hover:bg-primary/85 text-primary-foreground rounded-full font-semibold transition-all duration-200 transform shadow-lg cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none w-16 h-16 flex items-center justify-center'
               }
               aria-label="Start timer (Spacebar)"
             >
-              <PlayIcon className="size-8 text-white" />
+              <Play className="size-7 translate-x-0.5" fill="currentColor" />
             </button>
           )}
 
@@ -44,11 +45,11 @@ export function TimerControlButtons({
             <button
               onClick={onPause}
               className={
-                'bg-white/40 hover:bg-white/20 text-white rounded-full font-semibold transition-all duration-200 transform shadow-lg cursor-pointer w-16 h-16 flex items-center justify-center'
+                'bg-primary hover:bg-primary/85 text-primary-foreground rounded-full font-semibold transition-all duration-200 transform shadow-lg cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background w-16 h-16 flex items-center justify-center'
               }
               aria-label="Pause timer (Spacebar)"
             >
-              <PauseIcon className="size-8 text-white" />
+              <Pause className="size-7" fill="currentColor" />
             </button>
           )}
 
@@ -56,11 +57,11 @@ export function TimerControlButtons({
             <button
               onClick={onResume}
               className={
-                'bg-white/40 hover:bg-white/20 text-white rounded-full font-semibold transition-all duration-200 transform shadow-lg cursor-pointer w-16 h-16 flex items-center justify-center'
+                'bg-primary hover:bg-primary/85 text-primary-foreground rounded-full font-semibold transition-all duration-200 transform shadow-lg cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background w-16 h-16 flex items-center justify-center'
               }
               aria-label="Resume timer (Spacebar)"
             >
-              <PlayIcon className="size-8 text-white" />
+              <Play className="size-7 translate-x-0.5" fill="currentColor" />
             </button>
           )}
         </div>
@@ -70,11 +71,11 @@ export function TimerControlButtons({
           <button
             onClick={onReset}
             className={
-              'bg-white/20 hover:bg-white/30 text-white rounded-full transition-all duration-200 transform shadow-lg cursor-pointer w-12 h-12 flex items-center justify-center'
+              'glass hover:bg-glass-hover text-foreground rounded-full transition-all duration-200 transform cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring w-12 h-12 flex items-center justify-center'
             }
             aria-label="Reset timer"
           >
-            <ResetIcon className="w-4 h-4 text-white" />
+            <RotateCcw className="w-4 h-4" />
           </button>
         )}
       </div>

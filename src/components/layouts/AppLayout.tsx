@@ -1,86 +1,41 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 
 import AppHeader from '@/components/AppHeader';
+import { AppMenu } from '@/components/AppMenu';
 import Footer from '@/components/Footer';
-import { Settings } from '@/components/Settings';
-import { KeyboardShortcuts, Modal } from '@/components/ui';
 
 interface AppLayoutProps {
   children: ReactNode;
   showFooter?: boolean;
-  backgroundImage?: string;
   className?: string;
-  onKeyboardShortcuts?: () => void;
-  onSettings?: () => void;
-  isHomePage?: boolean;
-  showKeyboardShortcutsModal?: boolean;
-  showSettingsModal?: boolean;
-  onCloseKeyboardShortcuts?: () => void;
-  onCloseSettings?: () => void;
+  /** The floating + menu. Defaults to the standard one; pass null to hide it. */
+  menu?: ReactNode;
 }
 
+/** Shared page shell: grid background, logo header, content, footer and the + menu. */
 export const AppLayout = ({
   children,
   showFooter = true,
-  backgroundImage = '/img/wallpaper02.jpeg',
   className = '',
-  onKeyboardShortcuts,
-  onSettings,
-  isHomePage = false,
-  showKeyboardShortcutsModal = false,
-  showSettingsModal = false,
-  onCloseKeyboardShortcuts = () => {},
-  onCloseSettings = () => {},
-}: AppLayoutProps) => {
-  const router = useRouter();
+  menu = <AppMenu />,
+}: AppLayoutProps) => (
+  <div className={`min-h-screen flex flex-col text-foreground ${className}`}>
+    <div className="fixed inset-0 bg-grid" aria-hidden="true" />
 
-  return (
-    <>
-      <main className={`text-foreground relative ${className}`} role="main">
-        {/* Background */}
-        <div className="fixed inset-0 bg-background">
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url(${backgroundImage})` }}
-          />
-          <div className="absolute inset-0 bg-black/50" />
-        </div>
+    <header className="relative z-10 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        <AppHeader />
+      </div>
+    </header>
 
-        {/* Header - Fixed at top */}
-        <div className="relative z-10 p-4 md:p-8">
-          <div className="max-w-7xl mx-auto">
-            <AppHeader isHomePage={isHomePage} />
-          </div>
-        </div>
+    <main className="relative z-10 flex-grow">{children}</main>
 
-        {/* Main content */}
-        <div className="relative z-10">{children}</div>
+    {showFooter && (
+      <div className="relative z-10">
+        <Footer />
+      </div>
+    )}
 
-        {/* Footer section */}
-        {showFooter && (
-          <div className="relative z-10">
-            <Footer />
-          </div>
-        )}
-
-        {/* Modals - only rendered on home page */}
-        {isHomePage && (
-          <>
-            {/* Keyboard modal */}
-            <Modal isOpen={showKeyboardShortcutsModal} onClose={onCloseKeyboardShortcuts}>
-              <KeyboardShortcuts onClose={onCloseKeyboardShortcuts} />
-            </Modal>
-
-            {/* Settings modal */}
-            <Modal isOpen={showSettingsModal} onClose={onCloseSettings}>
-              <Settings onClose={onCloseSettings} />
-            </Modal>
-          </>
-        )}
-      </main>
-    </>
-  );
-};
+    {menu}
+  </div>
+);

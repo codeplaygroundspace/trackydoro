@@ -1,8 +1,8 @@
 'use client';
 
-import { Reorder } from 'framer-motion';
+import { GripVertical, SquarePen, Trash2 } from 'lucide-react';
+import { Reorder } from 'motion/react';
 
-import { DragIcon, EditIcon, TrashIcon } from '@/components/icons';
 import {
   getCategoryBackgroundColor,
   getCategoryData,
@@ -81,7 +81,7 @@ export function CategoryGrid({
                     aria-label={`Drag to reorder ${category.name} project`}
                     tabIndex={0}
                   >
-                    <DragIcon className="w-4 h-4" />
+                    <GripVertical className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => onEdit(category.id)}
@@ -95,7 +95,7 @@ export function CategoryGrid({
                     aria-label={`Edit ${category.name} project`}
                     tabIndex={0}
                   >
-                    <EditIcon className="w-4 h-4" />
+                    <SquarePen className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => onDelete(category)}
@@ -109,7 +109,7 @@ export function CategoryGrid({
                     aria-label={`Delete ${category.name} project`}
                     tabIndex={0}
                   >
-                    <TrashIcon className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </>
