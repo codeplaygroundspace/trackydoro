@@ -1,7 +1,9 @@
+'use client';
+
 import { Clock3 } from 'lucide-react';
 import Link from 'next/link';
 
-import NavMenu from '@/components/NavMenu';
+import { AppMenu } from '@/components/AppMenu';
 
 export default function PageHeader() {
   return (
@@ -12,7 +14,7 @@ export default function PageHeader() {
           Trackydoro
         </h1>
       </Link>
-      <NavMenu />
+      <AppMenu />
     </div>
   );
 }
