@@ -1,6 +1,6 @@
 'use client';
 
-import { PauseIcon, PlayIcon, ResetIcon } from '@/components/icons';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import { TimerState } from '@/types';
 
 interface TimerControlButtonsProps {
@@ -36,7 +36,7 @@ export function TimerControlButtons({
               }
               aria-label="Start timer (Spacebar)"
             >
-              <PlayIcon className="size-8" />
+              <Play className="size-7 translate-x-0.5" fill="currentColor" />
             </button>
           )}
 
@@ -48,7 +48,7 @@ export function TimerControlButtons({
               }
               aria-label="Pause timer (Spacebar)"
             >
-              <PauseIcon className="size-8" />
+              <Pause className="size-7" fill="currentColor" />
             </button>
           )}
 
@@ -60,7 +60,7 @@ export function TimerControlButtons({
               }
               aria-label="Resume timer (Spacebar)"
             >
-              <PlayIcon className="size-8" />
+              <Play className="size-7 translate-x-0.5" fill="currentColor" />
             </button>
           )}
         </div>
@@ -74,7 +74,7 @@ export function TimerControlButtons({
             }
             aria-label="Reset timer"
           >
-            <ResetIcon className="w-4 h-4" />
+            <RotateCcw className="w-4 h-4" />
           </button>
         )}
       </div>

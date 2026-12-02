@@ -1,6 +1,6 @@
 'use client';
 
-import { EditIcon, TrashIcon } from '@/components/icons';
+import { SquarePen, Trash2 } from 'lucide-react';
 import { formatMinutes, getDaysArray } from '@/lib/date-utils';
 import { Category, DayData } from '@/types';
 
@@ -71,7 +71,7 @@ export function CategoryRow({
                 aria-label={`Edit ${category.name} project`}
                 tabIndex={0}
               >
-                <EditIcon className="w-4 h-4" />
+                <SquarePen className="w-4 h-4" />
               </button>
               <button
                 onClick={() => onDelete(category)}
@@ -85,7 +85,7 @@ export function CategoryRow({
                 aria-label={`Delete ${category.name} project`}
                 tabIndex={0}
               >
-                <TrashIcon className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           </>

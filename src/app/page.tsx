@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
-import { AnalyticsIcon, GearIcon, OutlineKeyboard } from '@/components/icons';
+import { ChartNoAxesColumn, Keyboard, Settings as SettingsIcon } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { AppLayout } from '@/components/layouts';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
@@ -133,7 +133,7 @@ export default function Home() {
                   aria-label="View keyboard shortcuts (Press ? key)"
                   title="Keyboard shortcuts (?)"
                 >
-                  <OutlineKeyboard className="w-4 h-4" />
+                  <Keyboard className="w-4 h-4" />
                 </button>
 
                 <button
@@ -142,7 +142,7 @@ export default function Home() {
                   aria-label="Open settings"
                   title="Settings"
                 >
-                  <GearIcon className="w-4 h-4" />
+                  <SettingsIcon className="w-4 h-4" />
                 </button>
 
                 <button
@@ -151,7 +151,7 @@ export default function Home() {
                   aria-label="View analytics"
                   title="Analytics"
                 >
-                  <AnalyticsIcon className="w-4 h-4" />
+                  <ChartNoAxesColumn className="w-4 h-4" />
                 </button>
 
                 <span aria-hidden="true" className="mx-1 h-5 w-px bg-glass-border" />
