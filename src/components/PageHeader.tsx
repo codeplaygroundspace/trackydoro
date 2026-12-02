@@ -1,6 +1,6 @@
+import { Clock3 } from 'lucide-react';
 import Link from 'next/link';
 
-import { Clock3 } from 'lucide-react';
 import NavMenu from '@/components/NavMenu';
 
 export default function PageHeader() {

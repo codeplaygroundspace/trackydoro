@@ -1,12 +1,12 @@
 'use client';
 
+import { ChartNoAxesColumn, Keyboard, Settings as SettingsIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
-import { ChartNoAxesColumn, Keyboard, Settings as SettingsIcon } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { AppLayout } from '@/components/layouts';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { TimerSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useAppLoading } from '@/hooks';
 import { useGlobalKeyboardShortcuts, useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';

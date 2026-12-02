@@ -1,8 +1,8 @@
 'use client';
 
+import { GripVertical, SquarePen, Trash2 } from 'lucide-react';
 import { Reorder } from 'motion/react';
 
-import { GripVertical, SquarePen, Trash2 } from 'lucide-react';
 import {
   getCategoryBackgroundColor,
   getCategoryData,

@@ -1,6 +1,7 @@
 'use client';
 
 import { SquarePen, Trash2 } from 'lucide-react';
+
 import { formatMinutes, getDaysArray } from '@/lib/date-utils';
 import { Category, DayData } from '@/types';
 

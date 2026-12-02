@@ -1,9 +1,9 @@
 'use client';
 
+import { Moon, Sun } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useSyncExternalStore } from 'react';
 
-import { Moon, Sun } from 'lucide-react';
 import { getTheme, setTheme, subscribeTheme, type Theme } from '@/lib/theme';
 
 // Glass light switch: a glowing yellow knob means light mode is on.

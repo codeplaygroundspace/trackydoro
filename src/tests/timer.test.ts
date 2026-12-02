@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { restoreSession } from '@/hooks/useTimerPersistence';
 import { timerReducer } from '@/hooks/useTimer';
+import { restoreSession } from '@/hooks/useTimerPersistence';
 import { secondsUntil } from '@/lib/date-utils';
 
 // Hoisted above the imports by vitest.

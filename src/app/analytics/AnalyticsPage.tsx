@@ -1,5 +1,6 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 import {
@@ -10,7 +11,6 @@ import {
 } from '@/components/analytics';
 import { CategoryForm, CategoryGrid } from '@/components/categories';
 import Footer from '@/components/Footer';
-import { Plus } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import { ConfirmDialog, Modal } from '@/components/ui';
 import { CategoryGridSkeleton } from '@/components/ui/LoadingSkeleton';

@@ -1,8 +1,8 @@
 import './globals.css';
 
-import type { Metadata } from 'next';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
+import type { Metadata } from 'next';
 
 import { CloudSyncProvider } from '@/components/CloudSyncProvider';
 import { themeInitScript } from '@/lib/theme';

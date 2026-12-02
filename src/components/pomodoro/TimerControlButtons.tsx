@@ -1,6 +1,7 @@
 'use client';
 
 import { Pause, Play, RotateCcw } from 'lucide-react';
+
 import { TimerState } from '@/types';
 
 interface TimerControlButtonsProps {
