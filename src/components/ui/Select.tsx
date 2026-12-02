@@ -44,13 +44,11 @@ export function SelectTrigger({
     <SelectPrimitive.Trigger
       className={cn(
         'group inline-flex h-10 min-w-48 items-center justify-between gap-3 rounded-full px-4',
-        'border border-white/10 bg-white/[0.04] backdrop-blur-md',
-        'shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_8px_24px_-12px_rgb(0_0_0/0.8)]',
-        'text-sm font-medium text-neutral-100 outline-none cursor-pointer',
-        'hover:border-white/20 hover:bg-white/[0.07]',
-        'focus-visible:ring-2 focus-visible:ring-white/50',
-        'data-[state=open]:border-white/20 data-[state=open]:bg-white/[0.07]',
-        'data-[placeholder]:text-neutral-400',
+        'glass text-sm font-medium text-foreground outline-none cursor-pointer',
+        'hover:border-glass-border-hover hover:bg-glass-hover',
+        'focus-visible:ring-2 focus-visible:ring-ring',
+        'data-[state=open]:border-glass-border-hover data-[state=open]:bg-glass-hover',
+        'data-[placeholder]:text-muted-foreground',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
@@ -58,7 +56,7 @@ export function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="size-4 shrink-0 text-neutral-400 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -79,8 +77,8 @@ export function SelectContent({
         className={cn(
           'select-content relative z-50 max-h-[var(--radix-select-content-available-height)] overflow-hidden',
           'min-w-[var(--radix-select-trigger-width)] rounded-2xl p-1.5',
-          'border border-white/10 bg-neutral-900/70 backdrop-blur-xl backdrop-saturate-150',
-          'shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_24px_60px_-16px_rgb(0_0_0/0.9)]',
+          'border border-glass-border bg-glass-popover backdrop-blur-xl backdrop-saturate-150',
+          'shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_60px_-16px_var(--glass-shadow)]',
           className,
         )}
         {...props}
@@ -100,9 +98,9 @@ export function SelectItem({
     <SelectPrimitive.Item
       className={cn(
         'relative flex w-full cursor-pointer select-none items-center gap-2.5 rounded-xl py-2 pl-3 pr-9',
-        'text-sm text-neutral-300 outline-none',
-        'data-[highlighted]:bg-white/[0.08] data-[highlighted]:text-white',
-        'data-[state=checked]:text-white',
+        'text-sm text-muted-foreground outline-none',
+        'data-[highlighted]:bg-glass-item-hover data-[highlighted]:text-foreground',
+        'data-[state=checked]:text-foreground',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
@@ -110,7 +108,7 @@ export function SelectItem({
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator className="absolute right-3 inline-flex">
-        <Check className="size-4 text-white" />
+        <Check className="size-4 text-foreground" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );
