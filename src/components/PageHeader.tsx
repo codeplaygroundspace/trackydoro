@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { Clock3 } from '@/components/icons';
+import NavMenu from '@/components/NavMenu';
 
 export default function PageHeader() {
   return (
@@ -11,6 +12,7 @@ export default function PageHeader() {
           Trackydoro
         </h1>
       </Link>
+      <NavMenu />
     </div>
   );
 }

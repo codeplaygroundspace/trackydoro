@@ -11,7 +11,6 @@ import { KeyboardShortcuts, Modal } from '@/components/ui';
 interface AppLayoutProps {
   children: ReactNode;
   showFooter?: boolean;
-  backgroundImage?: string;
   className?: string;
   onKeyboardShortcuts?: () => void;
   onSettings?: () => void;
@@ -25,7 +24,6 @@ interface AppLayoutProps {
 export const AppLayout = ({
   children,
   showFooter = true,
-  backgroundImage = '/img/wallpaper02.jpeg',
   className = '',
   onKeyboardShortcuts,
   onSettings,
@@ -41,13 +39,7 @@ export const AppLayout = ({
     <>
       <main className={`text-foreground relative ${className}`} role="main">
         {/* Background */}
-        <div className="fixed inset-0 bg-background">
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url(${backgroundImage})` }}
-          />
-          <div className="absolute inset-0 bg-black/50" />
-        </div>
+        <div className="fixed inset-0 bg-background" />
 
         {/* Header - Fixed at top */}
         <div className="relative z-10 p-4 md:p-8">
