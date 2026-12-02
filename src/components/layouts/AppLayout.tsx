@@ -39,7 +39,7 @@ export const AppLayout = ({
     <>
       <main className={`text-foreground relative ${className}`} role="main">
         {/* Background */}
-        <div className="fixed inset-0 bg-background" />
+        <div className="fixed inset-0 bg-grid" aria-hidden="true" />
 
         {/* Header - Fixed at top */}
         <div className="relative z-10 p-4 md:p-8">

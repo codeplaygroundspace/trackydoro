@@ -52,7 +52,7 @@
  */
 :root {
   /* Core UI */
-  --background: var(--sky-950);
+  --background: oklch(0.17 0 0);
   --foreground: var(--yellow-50);
 
   --card: var(--sky-900);
@@ -123,6 +123,27 @@
  */
 body {
   @apply bg-background text-foreground;
+}
+
+/* App background: soft spotlight on near-black with a faint grid */
+.bg-grid {
+  --grid-size: 128px;
+  --grid-line: rgb(255 255 255 / 0.07);
+  background-color: oklch(0.17 0 0);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    radial-gradient(
+      ellipse 70% 60% at 50% 40%,
+      oklch(0.25 0 0) 0%,
+      oklch(0.19 0 0) 45%,
+      oklch(0.13 0 0) 100%
+    );
+  background-size:
+    var(--grid-size) var(--grid-size),
+    var(--grid-size) var(--grid-size),
+    100% 100%;
+  background-position: center;
 }
 
 /* Smooth transitions */
