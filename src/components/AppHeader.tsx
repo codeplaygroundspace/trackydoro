@@ -3,8 +3,6 @@
 import { Clock3 } from 'lucide-react';
 import Link from 'next/link';
 
-import NavMenu from '@/components/NavMenu';
-
 interface AppHeaderProps {
   isHomePage?: boolean;
 }
@@ -18,7 +16,6 @@ export default function AppHeader({ isHomePage = true }: AppHeaderProps) {
           Trackydoro
         </h1>
       </Link>
-      <NavMenu />
     </div>
   );
 }

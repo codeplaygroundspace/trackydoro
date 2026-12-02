@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-const links = [
+export const navLinks: { href: string; label: string; external?: boolean }[] = [
   {
     href: 'https://github.com/codeplaygroundspace/trackydoro',
     label: 'Contribute',
@@ -19,7 +19,7 @@ export default function NavMenu() {
       aria-label="Main"
       className="flex items-center gap-4 sm:gap-6 text-sm text-muted-foreground"
     >
-      {links.map(({ href, label, external }) =>
+      {navLinks.map(({ href, label, external }) =>
         external ? (
           <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
             {label}

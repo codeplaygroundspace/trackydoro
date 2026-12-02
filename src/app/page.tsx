@@ -1,20 +1,46 @@
 'use client';
 
-import { ChartNoAxesColumn, Keyboard, Settings as SettingsIcon } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChartNoAxesColumn,
+  ChevronRight,
+  FileText,
+  GitPullRequest,
+  Info,
+  Keyboard,
+  type LucideIcon,
+  Plus,
+  Settings as SettingsIcon,
+  Shield,
+} from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import { AppLayout } from '@/components/layouts';
+import { navLinks } from '@/components/NavMenu';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from '@/components/ui';
 import { TimerSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useAppLoading } from '@/hooks';
 import { useGlobalKeyboardShortcuts, useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useStore } from '@/store/useStore';
 import { TimerState } from '@/types';
 
-const toolbarButton =
-  'flex items-center justify-center size-8 rounded-full text-muted-foreground cursor-pointer outline-none transition-colors hover:bg-glass-item-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
+const navIcons: Record<string, LucideIcon> = {
+  Contribute: GitPullRequest,
+  Privacy: Shield,
+  Terms: FileText,
+  About: Info,
+};
 
 export default function Home() {
   const router = useRouter();
@@ -126,34 +152,58 @@ export default function Home() {
         {currentTimerState !== 'running' && (
           <div className="fixed bottom-0 left-0 right-0 z-10 py-6 px-4 md:px-8">
             <div className="max-w-7xl mx-auto flex items-center justify-end gap-2">
-              <div className="glass flex items-center gap-0.5 rounded-full p-1">
-                <button
-                  onClick={() => setShowKeyboardShortcuts(true)}
-                  className={`hidden sm:flex ${toolbarButton}`}
-                  aria-label="View keyboard shortcuts (Press ? key)"
-                  title="Keyboard shortcuts (?)"
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  className="group glass flex size-10 items-center justify-center rounded-full text-foreground cursor-pointer outline-none transition-colors hover:bg-glass-hover focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-glass-hover"
+                  aria-label="Open menu"
                 >
-                  <Keyboard className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => setShowSettings(true)}
-                  className={toolbarButton}
-                  aria-label="Open settings"
-                  title="Settings"
-                >
-                  <SettingsIcon className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => router.push('/analytics')}
-                  className={toolbarButton}
-                  aria-label="View analytics"
-                  title="Analytics"
-                >
-                  <ChartNoAxesColumn className="w-4 h-4" />
-                </button>
-              </div>
+                  <Plus className="size-5 transition-transform duration-300 ease-out group-data-[state=open]:rotate-45" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="top" align="end">
+                  <DropdownMenuItem onSelect={() => router.push('/analytics')}>
+                    <ChartNoAxesColumn />
+                    Analytics
+                    <DropdownMenuShortcut>
+                      <ChevronRight />
+                    </DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setShowSettings(true)}>
+                    <SettingsIcon />
+                    Settings
+                    <DropdownMenuShortcut>S</DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="hidden sm:flex"
+                    onSelect={() => setShowKeyboardShortcuts(true)}
+                  >
+                    <Keyboard />
+                    Keyboard shortcuts
+                    <DropdownMenuShortcut>?</DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {navLinks.map(({ href, label, external }) => {
+                    const Icon = navIcons[label];
+                    return (
+                      <DropdownMenuItem key={href} asChild>
+                        {external ? (
+                          <a href={href} target="_blank" rel="noopener noreferrer">
+                            <Icon />
+                            {label}
+                            <DropdownMenuShortcut>
+                              <ArrowUpRight />
+                            </DropdownMenuShortcut>
+                          </a>
+                        ) : (
+                          <Link href={href}>
+                            <Icon />
+                            {label}
+                          </Link>
+                        )}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               <ThemeToggle />
             </div>
