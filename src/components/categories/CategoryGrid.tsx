@@ -1,6 +1,6 @@
 'use client';
 
-import { Reorder } from 'framer-motion';
+import { Reorder } from 'motion/react';
 
 import { DragIcon, EditIcon, TrashIcon } from '@/components/icons';
 import {
