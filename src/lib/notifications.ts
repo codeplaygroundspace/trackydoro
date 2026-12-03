@@ -22,7 +22,7 @@ export async function requestNotificationPermission(): Promise<NotificationSuppo
 let registration: Promise<ServiceWorkerRegistration | null> | null = null;
 
 /**
- * The small service worker in public/sw.js. Chrome on Android only allows
+ * The small service worker in public/notifications-sw.js. Chrome on Android only allows
  * notifications through a service worker (new Notification() throws there).
  */
 function getServiceWorker(): Promise<ServiceWorkerRegistration | null> {
@@ -30,7 +30,7 @@ function getServiceWorker(): Promise<ServiceWorkerRegistration | null> {
     return Promise.resolve(null);
   }
   registration ??= navigator.serviceWorker
-    .register('/sw.js')
+    .register('/notifications-sw.js')
     .then(() => navigator.serviceWorker.ready)
     .catch((error) => {
       console.error('Could not register the notification service worker:', error);
