@@ -93,14 +93,16 @@ function BreakButton({
   };
   const close = () => setExpanded(null);
 
-  // Soft ease-out, no bounce. The pill grows first, then its contents fade in.
+  // Soft ease-out, no bounce. The pill stays solid so nothing shows through it:
+  // it grows first, then its contents fade in. On close it shrinks back over
+  // the button and only fades out at the very end.
   const ease = [0.22, 1, 0.36, 1] as const;
   const grow = reduceMotion
     ? { duration: 0 }
-    : { width: { duration: 0.42, ease }, opacity: { duration: 0.2, ease: 'easeOut' as const } };
+    : { width: { duration: 0.42, ease }, opacity: { duration: 0 } };
   const shrink = reduceMotion
     ? { duration: 0 }
-    : { width: { duration: 0.28, ease }, opacity: { duration: 0.2, ease: 'easeIn' as const } };
+    : { width: { duration: 0.28, ease }, opacity: { duration: 0.12, delay: 0.22 } };
   const contents = reduceMotion ? { duration: 0 } : { duration: 0.3, ease, delay: 0.1 };
 
   return (
@@ -131,7 +133,7 @@ function BreakButton({
             aria-hidden="true"
             className="glass absolute -inset-y-px -left-px z-10 flex items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-3 pr-3.5 text-sm"
             style={{ backgroundColor: 'var(--popover)', minWidth: expanded.from + 2 }}
-            initial={{ width: expanded.from, opacity: 0 }}
+            initial={{ width: expanded.from, opacity: 1 }}
             animate={{ width: 'auto', opacity: 1, transition: grow }}
             exit={{ width: expanded.from, opacity: 0, transition: shrink }}
           >
