@@ -13,9 +13,12 @@ export type Category = {
 
 export type PomodoroLog = {
   id: string;
+  /** Local day, YYYY-MM-DD. */
   date: string;
   categoryId: string;
+  /** ISO timestamp of when it ended. */
   completedAt: string;
+  minutes: number;
 };
 
 export type DayData = {

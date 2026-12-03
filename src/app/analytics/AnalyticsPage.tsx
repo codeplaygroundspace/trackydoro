@@ -1,24 +1,52 @@
 'use client';
 
-import { Plus } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import {
+  CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Flame,
+  Plus,
+  Target,
+  Timer,
+} from 'lucide-react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 
 import {
+  FocusCalendar,
+  panelClass,
   PeakProductivityTimes,
+  ProjectsThisWeek,
   StatCard,
   WeeklyChart,
-  WeeklyTimeDistribution,
 } from '@/components/analytics';
 import { AddProjectModal, CategoryForm, CategoryGrid } from '@/components/categories';
-import { AppLayout } from '@/components/layouts';
+import { AppLayout, PageContainer } from '@/components/layouts';
 import { ConfirmDialog } from '@/components/ui';
 import { CategoryGridSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useAppLoading } from '@/hooks';
 import { useGlobalKeyboardShortcuts, useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
-import { getCurrentMonthYear } from '@/lib/date-utils';
+import {
+  addDays,
+  compareWeeks,
+  currentStreak,
+  daysElapsed,
+  firstActiveDay,
+  formatDuration,
+  heatmap,
+  localDayKey,
+  projectWeek,
+  shortDate,
+  summarizeWeek,
+  weekByDay,
+  weekdayName,
+  weekStart,
+} from '@/lib/stats';
 import { categoryColor } from '@/lib/theme-colors';
 import { useStore } from '@/store/useStore';
 import { Category } from '@/types';
+
+const noSubscribe = () => () => {};
 
 export default function AnalyticsPage() {
   // Get state and actions from Zustand store
@@ -29,7 +57,7 @@ export default function AnalyticsPage() {
   const updateCategory = useStore((state) => state.updateCategory);
   const deleteCategory = useStore((state) => state.deleteCategory);
   const reorderCategories = useStore((state) => state.reorderCategories);
-  const recordPomodoro = useStore((state) => state.recordPomodoro);
+  const logs = useStore((state) => state.logs);
 
   // Use consolidated loading hook
   const isLoading = useAppLoading();
@@ -45,158 +73,54 @@ export default function AnalyticsPage() {
     }
   };
 
-  // Generate analytics data from real store data
-  const generateAnalyticsData = () => {
-    const today = new Date().toISOString().split('T')[0];
-    const now = new Date();
+  // "Today" comes from the browser's clock and time zone, so it's set after
+  // mount: the server would render a different day for some people.
+  const today = useSyncExternalStore(noSubscribe, localDayKey, () => null);
+  const [pickedWeek, setWeek] = useState<string | null>(null);
+  const week = pickedWeek ?? (today ? weekStart(today) : null);
 
-    // Helper function to format minutes to readable time
-    const formatMinutes = (minutes: number): string => {
-      if (minutes === 0) return '0m';
-      const hours = Math.floor(minutes / 60);
-      const mins = minutes % 60;
-      if (hours === 0) return `${mins}m`;
-      if (mins === 0) return `${hours}h`;
-      return `${hours}h ${mins}m`;
+  const stats = useMemo(() => {
+    if (!today || !week) return null;
+    const thisWeek = weekStart(today);
+    const first = firstActiveDay(categoryData);
+    const possibleDays = daysElapsed(week, today);
+
+    const summary = summarizeWeek(categoryData, categories, week);
+    const comparison = compareWeeks(categoryData, week, today);
+    const projects = categories.map((category) => ({
+      id: category.id,
+      name: category.name,
+      color: categoryColor(category.colorKey),
+      ...projectWeek(categoryData, category, week, today),
+    }));
+    const goalDays = projects.reduce((sum, p) => sum + p.goalDays, 0);
+    const goalChances = projects.reduce((sum, p) => sum + p.possibleDays, 0);
+
+    // When pomodoros happen, from the session log (the hour each one started,
+    // in local time). Only sessions finished since logging began are counted.
+    const counts = new Array<number>(24).fill(0);
+    for (const log of logs) {
+      const started = new Date(new Date(log.completedAt).getTime() - log.minutes * 60_000);
+      counts[started.getHours()]++;
+    }
+    const hourly = logs.length === 0 ? [] : counts.map((count, hour) => ({ hour, count }));
+
+    return {
+      isCurrentWeek: week === thisWeek,
+      canGoBack: first !== null && week > weekStart(first),
+      canGoForward: week < thisWeek,
+      possibleDays,
+      summary,
+      comparison,
+      projects,
+      goalDays,
+      goalChances,
+      streak: currentStreak(categoryData, today),
+      days: weekByDay(categoryData, week),
+      calendar: heatmap(categoryData, categories, today, 26),
+      hourly,
     };
-
-    // Calculate today's stats
-    let todayTotalPomodoros = 0;
-    let todayTotalMinutes = 0;
-
-    categoryData.forEach((category) => {
-      const todayData = category.days.find((day) => day.date === today);
-      if (todayData) {
-        todayTotalPomodoros += todayData.pomodoros;
-        todayTotalMinutes += todayData.minutes;
-      }
-    });
-
-    // Calculate streak (consecutive days with at least 1 pomodoro)
-    let streak = 0;
-    let checkDate = new Date(now);
-
-    while (streak < 365) {
-      // Max reasonable streak check
-      const dateStr = checkDate.toISOString().split('T')[0];
-      let dayHasPomodoros = false;
-
-      for (const category of categoryData) {
-        const dayData = category.days.find((day) => day.date === dateStr);
-        if (dayData && dayData.pomodoros > 0) {
-          dayHasPomodoros = true;
-          break;
-        }
-      }
-
-      if (dayHasPomodoros) {
-        streak++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        // If today has no pomodoros but we're checking today, continue to yesterday
-        if (dateStr === today && todayTotalPomodoros === 0) {
-          checkDate.setDate(checkDate.getDate() - 1);
-          continue;
-        }
-        break;
-      }
-    }
-
-    const todaysStats = {
-      focusTime: formatMinutes(todayTotalMinutes),
-      pomodoros: todayTotalPomodoros.toString(),
-      projects: categories.length.toString(),
-      streak: streak > 0 ? `${streak} day${streak !== 1 ? 's' : ''}` : '0 days',
-    };
-
-    // Generate weekly data (last 7 days)
-    const weeklyData = [];
-    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-    for (let i = 6; i >= 0; i--) {
-      const date = new Date(now);
-      date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split('T')[0];
-      const dayName = dayNames[date.getDay()];
-
-      let dayMinutes = 0;
-      categoryData.forEach((category) => {
-        const dayData = category.days.find((day) => day.date === dateStr);
-        if (dayData) {
-          dayMinutes += dayData.minutes;
-        }
-      });
-
-      weeklyData.push({
-        day: dayName,
-        minutes: dayMinutes,
-        hours: formatMinutes(dayMinutes),
-      });
-    }
-
-    // Generate project distribution data
-    const projectData = categories
-      .map((category) => {
-        // Calculate total minutes for this project across all time
-        const categoryDataEntry = categoryData.find((c) => c.categoryId === category.id);
-        const totalMinutes = categoryDataEntry
-          ? categoryDataEntry.days.reduce((sum, day) => sum + day.minutes, 0)
-          : 0;
-
-        return {
-          name: category.name,
-          minutes: totalMinutes,
-          color: categoryColor(category.colorKey),
-          hours: formatMinutes(totalMinutes),
-        };
-      })
-      .filter((project) => project.minutes > 0) // Only show projects with recorded time
-      .sort((a, b) => b.minutes - a.minutes) // Sort by most time spent
-      .slice(0, 5); // Show max 5 projects
-
-    // Generate hourly productivity data
-    // In a real app, this would come from actual timestamps of completed pomodoros
-    // For now, we'll generate sample data that looks realistic
-    const hourlyData = [];
-
-    // Generate 24 hours of data
-    for (let i = 0; i < 24; i++) {
-      // Format hour for display (e.g., "9 AM", "2 PM")
-      const displayHour =
-        i === 0 ? '12 AM' : i < 12 ? `${i} AM` : i === 12 ? '12 PM' : `${i - 12} PM`;
-
-      // Hour for data key (00, 01, etc.)
-      const hour = i.toString().padStart(2, '0');
-
-      // Generate a realistic pattern with higher productivity during work hours
-      // and lower productivity in early morning/late night
-      let count = 0;
-
-      if (i >= 9 && i <= 11) {
-        // Morning peak (9 AM - 11 AM)
-        count = Math.floor(Math.random() * 3) + 2; // 2-4 pomodoros
-      } else if (i >= 14 && i <= 16) {
-        // Afternoon peak (2 PM - 4 PM)
-        count = Math.floor(Math.random() * 3) + 1; // 1-3 pomodoros
-      } else if (i >= 6 && i <= 20) {
-        // Regular work hours (6 AM - 8 PM)
-        count = Math.floor(Math.random() * 2); // 0-1 pomodoros
-      } else {
-        // Late night/early morning (9 PM - 5 AM)
-        count = 0; // No pomodoros
-      }
-
-      hourlyData.push({
-        hour,
-        displayHour,
-        count,
-      });
-    }
-
-    return { todaysStats, weeklyData, projectData, hourlyData };
-  };
-
-  const { todaysStats, weeklyData, projectData, hourlyData } = generateAnalyticsData();
+  }, [categories, categoryData, logs, today, week]);
 
   // Handle category navigation with arrow keys
   const handleCategoryNavigation = useCallback(
@@ -250,31 +174,36 @@ export default function AnalyticsPage() {
   );
 
   return (
-    <AppLayout>
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pb-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-foreground">Analytics</h1>
-          <p className="text-sm text-muted-foreground mt-1">{getCurrentMonthYear()}</p>
-        </div>
+    <AppLayout background="plain">
+      <PageContainer>
+        <h1 className="mb-6 text-2xl font-bold text-foreground">Analytics</h1>
 
-        {!isLoading ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Left Column: Projects */}
-            <div className="lg:col-span-1 space-y-6">
-              <div className="bg-card/50 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-border/20">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-semibold text-foreground">
-                    Projects ({categories.length})
-                  </h2>
-                  <button
-                    onClick={() => setShowAddCategory(true)}
-                    className="flex items-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer text-sm font-medium"
-                    aria-label="Add new category (Cmd/Ctrl+N)"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add
-                  </button>
-                </div>
+        {!isLoading && stats && week && today ? (
+          <div className="space-y-6">
+            <WeekSummary
+              summary={stats.summary}
+              isCurrentWeek={stats.isCurrentWeek}
+              streak={stats.streak}
+            />
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+              {/* The week: which one it is, its days with today circled, and each project under them. */}
+              <section className={`${panelClass} lg:col-span-1 lg:self-start`}>
+                <WeekNavigator
+                  label={
+                    stats.isCurrentWeek
+                      ? 'This week'
+                      : week === addDays(weekStart(today), -7)
+                        ? 'Last week'
+                        : `Week of ${shortDate(week)}`
+                  }
+                  range={`${shortDate(week)} to ${shortDate(addDays(week, 6))}`}
+                  canGoBack={stats.canGoBack}
+                  canGoForward={stats.canGoForward}
+                  onBack={() => setWeek(addDays(week, -7))}
+                  onForward={() => setWeek(addDays(week, 7))}
+                  onToday={stats.isCurrentWeek ? undefined : () => setWeek(weekStart(today))}
+                />
                 <CategoryGrid
                   categories={categories}
                   categoryData={categoryData}
@@ -282,6 +211,8 @@ export default function AnalyticsPage() {
                   onEdit={setEditingCategory}
                   onDelete={setDeletingCategory}
                   onReorder={reorderCategories}
+                  weekStart={week}
+                  today={today}
                   editForm={(category: Category) => (
                     <CategoryForm
                       initialValues={category}
@@ -293,23 +224,58 @@ export default function AnalyticsPage() {
                     />
                   )}
                 />
-              </div>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddCategory(true)}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border/60 py-2.5 text-sm text-muted-foreground transition-colors hover:border-border hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label="Add a project (Cmd/Ctrl+N)"
+                >
+                  <Plus className="size-4" />
+                  Add project
+                </button>
+              </section>
 
-            {/* Right Column: Analytics */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Today's Summary */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <StatCard title="Focus Time" value={todaysStats.focusTime} icon="⏱️" />
-                <StatCard title="Pomodoros" value={todaysStats.pomodoros} icon="🍅" />
-                <StatCard title="Projects" value={todaysStats.projects} icon="📝" />
-                <StatCard title="Streak" value={todaysStats.streak} icon="🔥" />
-              </div>
+              <div className="space-y-6 lg:col-span-2">
+                {/* One panel for the four numbers instead of four more boxes. */}
+                <div className={`${panelClass} grid grid-cols-2 gap-6 md:grid-cols-4`}>
+                  <StatCard
+                    title="Focus time"
+                    value={formatDuration(stats.summary.minutes)}
+                    icon={Timer}
+                    {...comparisonDetail(stats.comparison.change, stats.isCurrentWeek)}
+                  />
+                  <StatCard
+                    title="Pomodoros"
+                    value={stats.summary.pomodoros.toString()}
+                    icon={Clock}
+                  />
+                  <StatCard
+                    title="Active days"
+                    value={`${stats.summary.activeDays}/${stats.possibleDays}`}
+                    icon={CalendarCheck}
+                  />
+                  <StatCard
+                    title="Targets met"
+                    value={stats.goalDays.toString()}
+                    icon={Target}
+                    detail={
+                      stats.goalChances > 0
+                        ? `of ${stats.goalChances} possible${stats.isCurrentWeek ? ' so far' : ''}`
+                        : undefined
+                    }
+                  />
+                </div>
 
-              {/* Charts */}
-              <WeeklyChart data={weeklyData} />
-              <WeeklyTimeDistribution data={projectData} />
-              <PeakProductivityTimes data={hourlyData} />
+                <WeeklyChart days={stats.days} projects={stats.projects} today={today} />
+                <ProjectsThisWeek rows={stats.projects} />
+                <FocusCalendar
+                  weeks={stats.calendar}
+                  today={today}
+                  selectedWeek={week}
+                  onSelectWeek={setWeek}
+                />
+                <PeakProductivityTimes data={stats.hourly} />
+              </div>
             </div>
           </div>
         ) : (
@@ -317,7 +283,7 @@ export default function AnalyticsPage() {
             <CategoryGridSkeleton />
           </div>
         )}
-      </div>
+      </PageContainer>
 
       {/* Add Project Modal */}
       <AddProjectModal isOpen={showAddCategory} onClose={() => setShowAddCategory(false)} />
@@ -337,5 +303,125 @@ export default function AnalyticsPage() {
         confirmText="Delete"
       />
     </AppLayout>
+  );
+}
+
+/** "+40% vs last week", coloured, or nothing when there's no week to compare with. */
+function comparisonDetail(
+  change: number | null,
+  isCurrentWeek: boolean,
+): { detail?: string; trend?: 'up' | 'down' } {
+  if (change === null) return {};
+  const before = isCurrentWeek ? 'last week' : 'the week before';
+  const percent = Math.round(change * 100);
+  if (Math.abs(percent) < 5) return { detail: `About the same as ${before}` };
+  return {
+    detail: `${percent > 0 ? '+' : ''}${percent}% vs ${before}`,
+    trend: percent > 0 ? 'up' : 'down',
+  };
+}
+
+interface WeekNavigatorProps {
+  label: string;
+  /** "Nov 30 to Dec 6". */
+  range: string;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  onBack: () => void;
+  onForward: () => void;
+  /** Shown when looking at an earlier week. */
+  onToday?: () => void;
+}
+
+function WeekNavigator({
+  label,
+  range,
+  canGoBack,
+  canGoForward,
+  onBack,
+  onForward,
+  onToday,
+}: WeekNavigatorProps) {
+  const arrow =
+    'grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  return (
+    <div className="mb-4 flex items-center justify-between gap-2">
+      <div aria-live="polite" className="min-w-0">
+        <h2 className="text-base font-semibold text-foreground">{label}</h2>
+        <p className="text-xs text-muted-foreground tabular-nums">{range}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        {onToday && (
+          <button
+            type="button"
+            onClick={onToday}
+            className="mr-1 rounded-lg border border-border/60 px-2.5 py-1 text-xs text-foreground hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Today
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={!canGoBack}
+          aria-label="Previous week"
+          className={arrow}
+        >
+          <ChevronLeft className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={onForward}
+          disabled={!canGoForward}
+          aria-label="Next week"
+          className={arrow}
+        >
+          <ChevronRight className="size-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+interface WeekSummaryProps {
+  summary: ReturnType<typeof summarizeWeek>;
+  isCurrentWeek: boolean;
+  streak: number;
+}
+
+/** The week in one or two sentences, so the page answers "how did it go?" at a glance. */
+function WeekSummary({ summary, isCurrentWeek, streak }: WeekSummaryProps) {
+  let text: string;
+  if (summary.minutes === 0) {
+    text = isCurrentWeek
+      ? 'Nothing tracked yet this week. One pomodoro gets it going.'
+      : 'No focus tracked this week.';
+  } else {
+    const days = `${summary.activeDays} ${summary.activeDays === 1 ? 'day' : 'days'}`;
+    const parts = [`${formatDuration(summary.minutes)} of focus over ${days}.`];
+    if (summary.best && summary.activeDays > 1) {
+      parts.push(`Best day: ${weekdayName(summary.best.date)}.`);
+    }
+    if (summary.top && summary.top.share < 1) {
+      const percent = Math.round(summary.top.share * 100);
+      parts.push(
+        summary.top.share > 0.5
+          ? `Most of it on ${summary.top.name} (${percent}%).`
+          : `Top project: ${summary.top.name} (${percent}%).`,
+      );
+    }
+    text = parts.join(' ');
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="text-base text-foreground md:text-lg">{text}</p>
+      {isCurrentWeek && streak > 0 && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+          <Flame aria-hidden="true" className="size-3.5" />
+          {streak}-day streak
+        </span>
+      )}
+    </div>
   );
 }

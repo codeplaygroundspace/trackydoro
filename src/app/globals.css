@@ -195,6 +195,19 @@
 /**
  * BASE STYLES
  */
+/* Always keep room for the scrollbar, so the page doesn't jump sideways
+   when a modal locks scrolling and the scrollbar disappears. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Radix (the project dropdown) locks scroll by adding a right margin the size
+   of the scrollbar. The gutter above already keeps that room, so the margin
+   would shift the page instead. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
 body {
   @apply bg-background text-foreground;
 }
@@ -217,6 +230,51 @@ body {
     var(--grid-size) var(--grid-size),
     100% 100%;
   background-position: center;
+}
+
+/* The same glow without the grid lines, for pages that draw their own grids. */
+.bg-grid.bg-grid-plain {
+  --grid-line: transparent;
+}
+
+/* Text on the reading pages (about, privacy, terms), in the analytics style. */
+.page-prose {
+  @apply text-sm leading-relaxed text-muted-foreground;
+}
+.page-prose > * + * {
+  @apply mt-4;
+}
+.page-prose h2 {
+  @apply mt-10 text-base font-semibold text-foreground;
+}
+.page-prose h3 {
+  @apply mt-8 text-sm font-semibold text-foreground;
+}
+.page-prose h4 {
+  @apply mt-6 text-sm font-medium text-foreground;
+}
+.page-prose > :first-child {
+  @apply mt-0;
+}
+.page-prose h2 + *,
+.page-prose h3 + *,
+.page-prose h4 + * {
+  @apply mt-2;
+}
+.page-prose ul {
+  @apply list-disc space-y-1.5 pl-5;
+}
+.page-prose ol {
+  @apply list-decimal space-y-1.5 pl-5;
+}
+.page-prose li::marker {
+  @apply text-muted-foreground/60;
+}
+.page-prose a {
+  @apply font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground;
+}
+.page-prose strong {
+  @apply font-semibold text-foreground;
 }
 
 /* Shared frosted glass surface. In the components layer so hover:bg-* and

@@ -4,6 +4,7 @@ import { isSignInWithEmailLink, signInWithEmailLink } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { AppLayout } from '@/components/layouts';
 import { auth } from '@/lib/firebase';
 
 export default function FinishLoginPage() {
@@ -50,10 +51,15 @@ export default function FinishLoginPage() {
   }, [router]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <div className="text-center p-8 bg-card rounded-lg shadow-lg">
-        <p className="text-lg font-medium text-foreground">{message}</p>
+    <AppLayout background="plain" showFooter={false} menu={null}>
+      <div className="flex min-h-[60vh] items-center justify-center px-4">
+        <p
+          role="status"
+          className="max-w-sm rounded-xl border border-border/20 bg-card/50 p-6 text-center text-sm text-foreground shadow-sm backdrop-blur-sm"
+        >
+          {message}
+        </p>
       </div>
-    </div>
+    </AppLayout>
   );
 }

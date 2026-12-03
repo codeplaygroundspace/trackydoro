@@ -10,6 +10,8 @@ interface AppLayoutProps {
   className?: string;
   /** The floating + menu. Defaults to the standard one; pass null to hide it. */
   menu?: ReactNode;
+  /** "plain" drops the grid lines, for pages full of their own grids and cards. */
+  background?: 'grid' | 'plain';
 }
 
 /** Shared page shell: grid background, logo header, content, footer and the + menu. */
@@ -18,14 +20,18 @@ export const AppLayout = ({
   showFooter = true,
   className = '',
   menu = <AppMenu />,
+  background = 'grid',
 }: AppLayoutProps) => (
   <div className={`min-h-screen flex flex-col text-foreground ${className}`}>
-    <div className="fixed inset-0 bg-grid" aria-hidden="true" />
+    <div
+      className={`fixed inset-0 bg-grid ${background === 'plain' ? 'bg-grid-plain' : ''}`}
+      aria-hidden="true"
+    />
 
+    {/* App chrome (logo, footer, floating buttons) sits at the screen edges with
+        the same side padding. Page content is centred in PageContainer. */}
     <header className="relative z-10 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <AppHeader />
-      </div>
+      <AppHeader />
     </header>
 
     <main className="relative z-10 flex-grow">{children}</main>

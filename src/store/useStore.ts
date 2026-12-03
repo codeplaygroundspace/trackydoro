@@ -19,6 +19,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { auth } from '@/lib/firebase';
+import { localDayKey } from '@/lib/stats';
 import { type CategoryColorKey, COLOR_MIGRATION_MAP, normalizeColorKey } from '@/lib/theme-colors';
 import {
   loadUserProjectsFromCloud,
@@ -27,7 +28,7 @@ import {
   saveUserProjectsToCloud,
 } from '@/lib/userSync';
 import { useSettingsStore } from '@/store/useSettingsStore';
-import type { Category, CategoryData } from '@/types';
+import type { Category, CategoryData, PomodoroLog } from '@/types';
 
 interface PomodoroStore {
   // State
@@ -35,6 +36,8 @@ interface PomodoroStore {
   categoryData: CategoryData[];
   selectedCategory: string;
   pomodoroCount: number;
+  /** One entry per finished pomodoro, newest last. Capped at MAX_LOGS. */
+  logs: PomodoroLog[];
   isLoading: boolean;
   isCloudSynced: boolean;
 
@@ -54,6 +57,9 @@ interface PomodoroStore {
   loadFromCloud: (userId: string) => Promise<void>;
 }
 
+/** Enough for about a year of daily use, small enough for localStorage and one Firestore doc. */
+const MAX_LOGS = 2000;
+
 const DEFAULT_CATEGORIES: Category[] = [
   { id: '1', name: 'Study', colorKey: 'blue', target: 90 },
   { id: '2', name: 'Work', colorKey: 'purple', target: 120 },
@@ -69,6 +75,7 @@ export const useStore = create<PomodoroStore>()(
       categoryData: [],
       selectedCategory: '',
       pomodoroCount: 0,
+      logs: [],
       isLoading: false,
       isCloudSynced: false,
 
@@ -87,6 +94,7 @@ export const useStore = create<PomodoroStore>()(
             categoryData: state.categoryData,
             selectedCategory: state.selectedCategory,
             pomodoroCount: state.pomodoroCount,
+            logs: state.logs,
           });
           set({ isCloudSynced: true });
           markLocalDataTimestamp();
@@ -105,12 +113,14 @@ export const useStore = create<PomodoroStore>()(
           const localData = {
             categories: state.categories,
             categoryData: state.categoryData,
+            logs: state.logs,
           };
 
           const mergedData = mergeLocalWithCloud(localData, cloudData);
           set({
             categories: mergedData.categories,
             categoryData: mergedData.categoryData,
+            logs: mergedData.logs,
             isCloudSynced: true,
           });
           markLocalDataTimestamp();
@@ -182,33 +192,38 @@ export const useStore = create<PomodoroStore>()(
       setSelectedCategory: (id) => set({ selectedCategory: id }),
 
       recordPomodoro: (categoryId) => {
-        const today = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        const today = localDayKey(now);
         const { pomodoro } = useSettingsStore.getState();
+        const log: PomodoroLog = {
+          id: `${now.getTime()}-${Math.random().toString(36).slice(2, 7)}`,
+          date: today,
+          categoryId,
+          completedAt: now.toISOString(),
+          minutes: pomodoro,
+        };
 
         set((state) => {
-          const updatedData = [...state.categoryData];
-          const categoryIndex = updatedData.findIndex((c) => c.categoryId === categoryId);
+          // Copy the day objects instead of changing them in place, so
+          // components reading categoryData see a new value and re-render.
+          const existing = state.categoryData.find((c) => c.categoryId === categoryId);
+          const days = existing?.days ?? [];
+          const hasToday = days.some((d) => d.date === today);
+          const nextDays = hasToday
+            ? days.map((d) =>
+                d.date === today
+                  ? { ...d, minutes: d.minutes + pomodoro, pomodoros: d.pomodoros + 1 }
+                  : d,
+              )
+            : [...days, { date: today, minutes: pomodoro, pomodoros: 1 }];
 
-          if (categoryIndex === -1) {
-            updatedData.push({
-              categoryId,
-              days: [{ date: today, minutes: pomodoro, pomodoros: 1 }],
-            });
-          } else {
-            const dayIndex = updatedData[categoryIndex].days.findIndex((d) => d.date === today);
-            if (dayIndex === -1) {
-              updatedData[categoryIndex].days.push({
-                date: today,
-                minutes: pomodoro,
-                pomodoros: 1,
-              });
-            } else {
-              updatedData[categoryIndex].days[dayIndex].minutes += pomodoro;
-              updatedData[categoryIndex].days[dayIndex].pomodoros += 1;
-            }
-          }
+          const categoryData = existing
+            ? state.categoryData.map((c) =>
+                c.categoryId === categoryId ? { ...c, days: nextDays } : c,
+              )
+            : [...state.categoryData, { categoryId, days: nextDays }];
 
-          return { categoryData: updatedData };
+          return { categoryData, logs: [...state.logs, log].slice(-MAX_LOGS) };
         });
 
         // Background sync analytics (non-critical, will batch sync)
@@ -250,7 +265,7 @@ export const useStore = create<PomodoroStore>()(
 );
 
 export const selectTodaySummary = (state: PomodoroStore) => {
-  const today = new Date().toISOString().split('T')[0];
+  const today = localDayKey();
   let totalPomodoros = 0;
   let totalMinutes = 0;
 

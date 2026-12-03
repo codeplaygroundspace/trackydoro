@@ -1,21 +1,29 @@
+import type { LucideIcon } from 'lucide-react';
+
 interface StatCardProps {
   title: string;
   value: string;
-  icon: string;
-  subtitle?: string;
+  icon: LucideIcon;
+  /** A line under the title, such as a comparison with last week. */
+  detail?: string;
+  /** Colours the detail: up is good news, down is a drop. */
+  trend?: 'up' | 'down';
 }
 
-export function StatCard({ title, value, icon, subtitle }: StatCardProps) {
+export function StatCard({ title, value, icon: Icon, detail, trend }: StatCardProps) {
+  const detailColor =
+    trend === 'up'
+      ? 'text-emerald-600 dark:text-emerald-400'
+      : trend === 'down'
+        ? 'text-amber-600 dark:text-amber-400'
+        : 'text-muted-foreground';
+
   return (
-    <div className="bg-card rounded-lg p-6 shadow-sm border border-border">
-      <div className="flex items-center justify-between mb-2">
-        <div className="text-2xl">{icon}</div>
-      </div>
-      <div className="space-y-1">
-        <p className="text-2xl font-bold text-foreground">{value}</p>
-        <p className="text-sm font-medium text-muted-foreground">{title}</p>
-        {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
-      </div>
+    <div>
+      <Icon aria-hidden="true" className="size-4 text-muted-foreground mb-2" />
+      <p className="text-2xl font-bold text-foreground tabular-nums">{value}</p>
+      <p className="text-sm font-medium text-muted-foreground">{title}</p>
+      {detail && <p className={`text-xs mt-1 ${detailColor}`}>{detail}</p>}
     </div>
   );
 }

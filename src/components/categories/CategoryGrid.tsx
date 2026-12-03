@@ -1,18 +1,11 @@
 'use client';
 
-import { GripVertical, SquarePen, Trash2 } from 'lucide-react';
-import { Reorder } from 'motion/react';
+import { FolderPlus, GripVertical, SquarePen, Trash2 } from 'lucide-react';
+import { Reorder, useDragControls } from 'motion/react';
 
-import {
-  getCategoryBackgroundColor,
-  getCategoryData,
-  getDayData,
-  getSquareColor,
-  getTodayProgress,
-  getTodayString,
-  WEEKDAY_HEADERS,
-} from '@/lib/category-utils';
-import { formatTarget, getCalendarGrid } from '@/lib/date-utils';
+import { getCategoryBackgroundColor, getDayData, getSquareColor } from '@/lib/category-utils';
+import { formatTarget } from '@/lib/date-utils';
+import { dayKeyToDate, projectWeek, shortWeekday, weekDays } from '@/lib/stats';
 import { Category, CategoryData } from '@/types';
 
 import { CategorySquare } from './CategorySquare';
@@ -25,8 +18,16 @@ interface CategoryGridProps {
   onDelete: (category: Category) => void;
   onReorder: (newOrder: Category[]) => void;
   editForm: (category: Category) => React.ReactNode;
+  /** Monday of the week the rows show. */
+  weekStart: string;
+  today: string;
 }
 
+/**
+ * The week as a small habit tracker: one header row with the days (today
+ * circled, like Google Calendar), then a row of squares per project lined up
+ * under it.
+ */
 export function CategoryGrid({
   categories,
   categoryData,
@@ -35,130 +36,211 @@ export function CategoryGrid({
   onDelete,
   onReorder,
   editForm,
+  weekStart,
+  today,
 }: CategoryGridProps) {
-  const calendarWeeks = getCalendarGrid();
-  const today = getTodayString();
+  const days = weekDays(weekStart);
 
   if (categories.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <div className="text-6xl mb-4">📝</div>
-        <div className="text-xl">No projects yet!</div>
-        <div className="text-sm mt-2">Click &quot;Add Project&quot; to get started</div>
+        <FolderPlus aria-hidden="true" className="mx-auto mb-3 size-6 opacity-60" />
+        <div className="text-sm font-medium text-foreground/80">No projects yet</div>
+        <div className="text-xs mt-1">Add one to start tracking your focus.</div>
       </div>
     );
   }
 
   return (
-    <Reorder.Group axis="y" values={categories} onReorder={onReorder} className="space-y-6">
-      {categories.map((category) => (
-        <Reorder.Item
-          key={category.id}
-          value={category}
-          className="bg-card backdrop-blur rounded-xl p-4 hover:bg-card transition-all duration-200 cursor-grab active:cursor-grabbing"
-          whileDrag={{
-            scale: 1.02,
-            boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
-            zIndex: 1000,
-          }}
-        >
-          {/* Category Header */}
-          <div className="flex items-center justify-between mb-4">
-            {editingCategory === category.id ? (
-              editForm(category)
-            ) : (
-              <>
-                <h2 className="text-lg font-bold flex items-center gap-2">
-                  <span
-                    className="w-3 h-3 rounded"
-                    style={{ backgroundColor: getCategoryBackgroundColor(category) }}
-                  />
-                  {category.name}
-                </h2>
-                <div className="flex gap-2">
-                  <button
-                    className="text-muted-foreground hover:text-foreground transition-colors cursor-grab active:cursor-grabbing focus:outline-none focus:ring-2 focus:ring-ring rounded p-1"
-                    aria-label={`Drag to reorder ${category.name} project`}
-                    tabIndex={0}
-                  >
-                    <GripVertical className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => onEdit(category.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onEdit(category.id);
-                      }
-                    }}
-                    className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring rounded"
-                    aria-label={`Edit ${category.name} project`}
-                    tabIndex={0}
-                  >
-                    <SquarePen className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => onDelete(category)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onDelete(category);
-                      }
-                    }}
-                    className="text-muted-foreground hover:text-destructive transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring rounded"
-                    aria-label={`Delete ${category.name} project`}
-                    tabIndex={0}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+    <div>
+      <WeekHeader days={days} today={today} />
+      <Reorder.Group
+        axis="y"
+        values={categories}
+        onReorder={onReorder}
+        className="divide-y divide-border/30"
+      >
+        {categories.map((category, index) => (
+          <ProjectRow
+            key={category.id}
+            category={category}
+            categoryData={categoryData}
+            isEditing={editingCategory === category.id}
+            days={days}
+            weekStart={weekStart}
+            today={today}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            editForm={editForm}
+            onMove={(direction) => {
+              const target = index + direction;
+              if (target < 0 || target >= categories.length) return;
+              const next = [...categories];
+              [next[index], next[target]] = [next[target], next[index]];
+              onReorder(next);
+            }}
+          />
+        ))}
+      </Reorder.Group>
+    </div>
+  );
+}
 
-          {/* Calendar Grid */}
-          <div className="space-y-1">
-            {/* Weekday Headers */}
-            <div className="grid grid-cols-7 gap-1 mb-2">
-              {WEEKDAY_HEADERS.map((day, index) => (
-                <div
-                  key={index}
-                  className="text-center text-[8px] text-muted-foreground/60 font-medium py-1"
-                >
-                  {day}
-                </div>
-              ))}
-            </div>
-
-            {/* Calendar Weeks */}
-            {calendarWeeks.map((week, weekIndex) => (
-              <div key={weekIndex} className="grid grid-cols-7 gap-1">
-                {week.map((date, dayIndex) => (
-                  <div key={dayIndex} className="flex justify-center">
-                    {date ? (
-                      <CategorySquare
-                        date={date}
-                        minutes={getDayData(categoryData, category.id, date).minutes}
-                        pomodoros={getDayData(categoryData, category.id, date).pomodoros}
-                        color={getSquareColor(categoryData, category, date)}
-                        isToday={date === today}
-                      />
-                    ) : (
-                      <div className="w-8 h-8" /> // Empty cell for padding
-                    )}
-                  </div>
-                ))}
-              </div>
-            ))}
+function WeekHeader({ days, today }: { days: string[]; today: string }) {
+  return (
+    <div className="grid grid-cols-7 gap-1.5 border-b border-border/30 pb-3">
+      {days.map((date) => {
+        const isToday = date === today;
+        return (
+          <div
+            key={date}
+            className="flex flex-col items-center gap-1"
+            aria-current={isToday ? 'date' : undefined}
+          >
+            <span
+              className={`text-[10px] font-medium uppercase tracking-wide ${
+                isToday ? 'text-foreground' : 'text-muted-foreground'
+              }`}
+            >
+              {shortWeekday(date)}
+            </span>
+            <span
+              className={`grid size-7 place-items-center rounded-full text-sm tabular-nums ${
+                isToday
+                  ? 'bg-primary font-semibold text-primary-foreground'
+                  : date > today
+                    ? 'text-muted-foreground/60'
+                    : 'text-foreground'
+              }`}
+            >
+              {dayKeyToDate(date).getDate()}
+            </span>
           </div>
+        );
+      })}
+    </div>
+  );
+}
 
-          {/* Category Stats */}
-          <div className="flex items-center justify-between text-xs text-muted-foreground mt-3 pt-3 border-t border-border/20">
-            <span>Target: {formatTarget(category.target)}/day</span>
-            <span>{getTodayProgress(categoryData, category, today)}% of target today</span>
+interface ProjectRowProps {
+  category: Category;
+  categoryData: CategoryData[];
+  isEditing: boolean;
+  days: string[];
+  weekStart: string;
+  today: string;
+  onEdit: (categoryId: string) => void;
+  onDelete: (category: Category) => void;
+  onMove: (direction: -1 | 1) => void;
+  editForm: (category: Category) => React.ReactNode;
+}
+
+function ProjectRow({
+  category,
+  categoryData,
+  isEditing,
+  days,
+  weekStart,
+  today,
+  onEdit,
+  onDelete,
+  onMove,
+  editForm,
+}: ProjectRowProps) {
+  const controls = useDragControls();
+  const week = projectWeek(categoryData, category, weekStart, today);
+  const iconButton =
+    'rounded p-1 text-muted-foreground transition-colors hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+  return (
+    <Reorder.Item
+      value={category}
+      // Only the grip starts a drag. When the whole card was draggable, a
+      // swipe on a phone was read as both a scroll and a drag, so neither worked.
+      dragListener={false}
+      dragControls={controls}
+      className="relative bg-transparent py-4"
+      whileDrag={{ scale: 1.02, zIndex: 1000 }}
+    >
+      {isEditing ? (
+        <div className="mb-3">{editForm(category)}</div>
+      ) : (
+        <div className="mb-3 flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="size-2.5 shrink-0 rounded-sm"
+            style={{ backgroundColor: getCategoryBackgroundColor(category) }}
+          />
+          <h3 className="min-w-0 truncate text-sm font-semibold text-foreground">
+            {category.name}
+          </h3>
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {formatTarget(category.target)} a day
+          </span>
+          <div className="ml-auto flex shrink-0 items-center gap-0.5">
+            <button
+              type="button"
+              // touch-none stops the browser from scrolling the page while the grip is held.
+              className={`${iconButton} touch-none cursor-grab active:cursor-grabbing`}
+              aria-label={`Reorder ${category.name}. Drag, or use the up and down arrow keys.`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                controls.start(e);
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                e.preventDefault();
+                // Keep the page's own arrow shortcuts from also running.
+                e.stopPropagation();
+                onMove(e.key === 'ArrowUp' ? -1 : 1);
+              }}
+            >
+              <GripVertical className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onEdit(category.id)}
+              className={iconButton}
+              aria-label={`Edit ${category.name} project`}
+            >
+              <SquarePen className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onDelete(category)}
+              className={`${iconButton} hover:text-destructive`}
+              aria-label={`Delete ${category.name} project`}
+            >
+              <Trash2 className="size-3.5" />
+            </button>
           </div>
-        </Reorder.Item>
-      ))}
-    </Reorder.Group>
+        </div>
+      )}
+
+      {/* Lined up under the day header: one square a day, coloured by progress to the target. */}
+      <div className="grid grid-cols-7 gap-1.5">
+        {days.map((date) => {
+          const { minutes, pomodoros } = getDayData(categoryData, category.id, date);
+          return (
+            <CategorySquare
+              key={date}
+              date={date}
+              minutes={minutes}
+              pomodoros={pomodoros}
+              color={getSquareColor(categoryData, category, date)}
+              isToday={date === today}
+              isFuture={date > today}
+            />
+          );
+        })}
+      </div>
+
+      {week.possibleDays > 0 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Target met {week.goalDays} of {week.possibleDays}{' '}
+          {week.possibleDays === 1 ? 'day' : 'days'}
+        </p>
+      )}
+    </Reorder.Item>
   );
 }

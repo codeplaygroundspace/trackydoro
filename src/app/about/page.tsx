@@ -1,66 +1,43 @@
-import { AppLayout } from '@/components/layouts';
+import { TextPage } from '@/components/layouts';
 
 export default function AboutPage() {
   return (
-    <AppLayout>
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pb-8">
-        <div className="max-w-3xl mx-auto">
-          <article className="prose prose-gray dark:prose-invert max-w-none">
-            <h1 className="text-4xl font-bold text-foreground mb-8">About Trackydoro</h1>
+    <TextPage title="About Trackydoro" meta="A pomodoro timer that tracks your focus by project.">
+      <h2>What is Trackydoro?</h2>
+      <p>
+        Trackydoro is a customizable pomodoro timer that works in desktop and mobile browsers. It
+        helps you focus on whatever you are working on, such as studying, writing or coding, and
+        shows how your time adds up across your projects. It is inspired by the{' '}
+        <a href="https://www.pomodorotechnique.com/" target="_blank" rel="noopener noreferrer">
+          Pomodoro Technique
+        </a>
+        , a time management method developed by Francesco Cirillo.
+      </p>
 
-            <div className="text-6xl mb-8">🚀</div>
+      <h2>What is the Pomodoro Technique?</h2>
+      <p>
+        The Pomodoro Technique was created by Francesco Cirillo as a more productive way to work and
+        study. It uses a timer to break work into intervals, traditionally 25 minutes long,
+        separated by short breaks. Each interval is called a pomodoro, from the Italian word for
+        tomato, after the tomato-shaped kitchen timer Cirillo used as a university student (
+        <a
+          href="https://en.wikipedia.org/wiki/Pomodoro_Technique"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Wikipedia
+        </a>
+        ).
+      </p>
 
-            <h2 className="text-2xl font-semibold text-foreground mt-8 mb-4">
-              What is Trackydoro?
-            </h2>
-            <p className="text-muted-foreground mb-6">
-              Trackydoro is a customizable pomodoro timer that works on desktop & mobile browser.
-              The aim of this app is to help you focus on any project you are working on, such as
-              study, writing, or coding. This app is inspired by{' '}
-              <a
-                href="https://www.pomodorotechnique.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary font-semibold hover:underline"
-              >
-                Pomodoro Technique
-              </a>{' '}
-              which is a time management method developed by Francesco Cirillo.
-            </p>
-
-            <h2 className="text-2xl font-semibold text-foreground mt-8 mb-4">
-              What is Pomodoro Technique?
-            </h2>
-            <p className="text-muted-foreground mb-6">
-              The Pomodoro Technique is created by Francesco Cirillo for a more productive way to
-              work and study. The technique uses a timer to break down work into intervals,
-              traditionally 25 minutes in length, separated by short breaks. Each interval is known
-              as a pomodoro, from the Italian word for &apos;tomato&apos;, after the tomato-shaped
-              kitchen timer that Cirillo used as a university student. -{' '}
-              <a
-                href="https://en.wikipedia.org/wiki/Pomodoro_Technique"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary font-semibold hover:underline"
-              >
-                Wikipedia
-              </a>
-            </p>
-
-            <h2 className="text-2xl font-semibold text-foreground mt-8 mb-4">
-              How to use the Pomodoro Timer?
-            </h2>
-            <ol className="list-decimal list-inside text-muted-foreground mb-8 space-y-2">
-              <li>Add projects to work on today</li>
-              <li>Set estimate pomodoros (1 = 25min of work) for each projects</li>
-              <li>Select a project to work on</li>
-              <li>Start timer and focus on the project for 25 minutes</li>
-              <li>Take a break for 5 minutes when the alarm ring</li>
-              <li>Iterate 3-5 until you finish the projects</li>
-            </ol>
-          </article>
-        </div>
-      </div>
-    </AppLayout>
+      <h2>How to use it</h2>
+      <ol>
+        <li>Add a project and set a daily target, for example 1h 30m.</li>
+        <li>Pick the project on the timer.</li>
+        <li>Start the timer and focus for 25 minutes.</li>
+        <li>Take a 5 minute break when it ends.</li>
+        <li>Repeat, and check Analytics to see your week.</li>
+      </ol>
+    </TextPage>
   );
 }

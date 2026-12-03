@@ -45,32 +45,8 @@ export const getSquareColor = (
 };
 
 /**
- * Calculate today's progress percentage for a category
- */
-export const getTodayProgress = (
-  categoryData: CategoryData[],
-  category: Category,
-  today: string,
-): number => {
-  const { minutes } = getDayData(categoryData, category.id, today);
-  return Math.round((minutes / category.target) * 100);
-};
-
-/**
  * Get category background color
  */
 export const getCategoryBackgroundColor = (category: Category): string => {
   return categoryColor(category.colorKey);
-};
-
-/**
- * Calendar constants
- */
-export const WEEKDAY_HEADERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
-
-/**
- * Get today's date string in ISO format
- */
-export const getTodayString = (): string => {
-  return new Date().toISOString().split('T')[0];
 };
