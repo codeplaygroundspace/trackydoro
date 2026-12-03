@@ -75,7 +75,7 @@ export function AppMenu({ onSettings, onKeyboardShortcuts }: AppMenuProps) {
   return (
     <>
       <div className="fixed bottom-0 left-0 right-0 z-20 py-6 px-4 md:px-8 pointer-events-none">
-        <div className="max-w-7xl mx-auto flex items-center justify-end gap-2 [&>*]:pointer-events-auto">
+        <div className="flex items-center justify-end gap-2 [&>*]:pointer-events-auto">
           <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger
               className="glass flex size-10 items-center justify-center rounded-full text-foreground cursor-pointer outline-none transition-colors hover:bg-glass-hover focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-glass-hover"

@@ -2,7 +2,7 @@
 
 import { doc, getDoc, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 
-import type { Category, CategoryData } from '@/types';
+import type { Category, CategoryData, PomodoroLog } from '@/types';
 
 import { auth, db } from './firebase';
 
@@ -13,6 +13,8 @@ import { auth, db } from './firebase';
 export interface UserProjects {
   categories: Category[];
   categoryData: CategoryData[];
+  /** Missing in docs saved before session logs existed. */
+  logs?: PomodoroLog[];
   syncedAt: Timestamp;
 }
 
@@ -27,6 +29,7 @@ export async function saveUserProjectsToCloud(
     categoryData: CategoryData[];
     selectedCategory: string;
     pomodoroCount: number;
+    logs: PomodoroLog[];
   },
 ): Promise<void> {
   if (!db) {
@@ -40,6 +43,7 @@ export async function saveUserProjectsToCloud(
     const userProjects: UserProjects = {
       categories: storeData.categories,
       categoryData: storeData.categoryData,
+      logs: storeData.logs,
       syncedAt: Timestamp.now(),
     };
 
@@ -87,12 +91,17 @@ export function mergeLocalWithCloud(
   localData: {
     categories: Category[];
     categoryData: CategoryData[];
+    logs: PomodoroLog[];
   },
   cloudData: UserProjects,
 ): {
   categories: Category[];
   categoryData: CategoryData[];
+  logs: PomodoroLog[];
 } {
+  // Logs never conflict: each has a unique id, so keep every one from both sides.
+  const logs = mergeLogs(localData.logs, cloudData.logs ?? []);
+
   // If cloud is newer, prioritize cloud data
   const cloudSyncedAt = cloudData.syncedAt?.toDate() || new Date(0);
   const localSyncedAt = localStorage.getItem('local-data-timestamp')
@@ -104,6 +113,7 @@ export function mergeLocalWithCloud(
     return {
       categories: cloudData.categories,
       categoryData: cloudData.categoryData,
+      logs,
     };
   }
 
@@ -162,7 +172,16 @@ export function mergeLocalWithCloud(
   return {
     categories: localData.categories,
     categoryData: mergedCategoryData,
+    logs,
   };
+}
+
+/** Union by id, oldest first. */
+export function mergeLogs(local: PomodoroLog[], cloud: PomodoroLog[]): PomodoroLog[] {
+  const byId = new Map<string, PomodoroLog>();
+  for (const log of cloud) byId.set(log.id, log);
+  for (const log of local) byId.set(log.id, log);
+  return [...byId.values()].sort((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-2000);
 }
 
 /**

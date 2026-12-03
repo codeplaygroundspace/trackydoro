@@ -22,10 +22,10 @@ export const AppLayout = ({
   <div className={`min-h-screen flex flex-col text-foreground ${className}`}>
     <div className="fixed inset-0 bg-grid" aria-hidden="true" />
 
+    {/* App chrome (logo, footer, floating buttons) sits at the screen edges with
+        the same side padding. Page content is centred in PageContainer. */}
     <header className="relative z-10 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <AppHeader />
-      </div>
+      <AppHeader />
     </header>
 
     <main className="relative z-10 flex-grow">{children}</main>

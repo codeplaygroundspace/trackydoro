@@ -17,6 +17,7 @@ import { FinishCard, type FinishedSession } from './FinishCard';
 import { ModeSelector } from './ModeSelector';
 import { TimerControlButtons } from './TimerControlButtons';
 import { TimerDisplay } from './TimerDisplay';
+import { TodayStrip } from './TodayStrip';
 
 interface PomodoroTimerProps {
   categories: Category[];
@@ -230,15 +231,21 @@ export function PomodoroTimer({
             onReset={handleReset}
           />
           <div className="absolute inset-x-0 top-full mt-5 flex justify-center">
-            <AnimatePresence>
-              {finished && (
+            <AnimatePresence mode="wait">
+              {finished ? (
                 <FinishCard
+                  key="finish"
                   finished={finished}
                   nextRound={state.pomodorosCompleted + 1}
                   onPrimary={handleStart}
                   onSecondary={() =>
                     finished.mode === 'pomodoro' ? handleSwitchMode('pomodoro') : setFinished(null)
                   }
+                />
+              ) : (
+                <TodayStrip
+                  key="today"
+                  category={categories.find((c) => c.id === selectedCategory)}
                 />
               )}
             </AnimatePresence>
