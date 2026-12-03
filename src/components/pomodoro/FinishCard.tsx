@@ -7,6 +7,7 @@ import {
   getNotificationSupport,
   type NotificationSupport,
   requestNotificationPermission,
+  showTestNotification,
 } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -40,6 +41,7 @@ export function FinishCard({ finished, nextRound, onPrimary, onSecondary }: Fini
   // Only rendered client-side after a timer ends, so reading the browser here is safe.
   const [support, setSupport] = useState<NotificationSupport>(getNotificationSupport);
   const [justEnabled, setJustEnabled] = useState(false);
+  const [noAnswer, setNoAnswer] = useState(false);
 
   const isFocus = finished.mode === 'pomodoro';
   const title = isFocus ? 'Focus done' : "Break's over";
@@ -54,9 +56,11 @@ export function FinishCard({ finished, nextRound, onPrimary, onSecondary }: Fini
     // Ask from inside the click so Safari shows the prompt.
     const result = support === 'granted' ? 'granted' : await requestNotificationPermission();
     setSupport(result);
+    setNoAnswer(result === 'default');
     if (result === 'granted') {
       setNotificationsEnabled(true);
       setJustEnabled(true);
+      showTestNotification();
     }
   };
 
@@ -110,6 +114,11 @@ export function FinishCard({ finished, nextRound, onPrimary, onSecondary }: Fini
         <div className="mt-3 border-t border-glass-border pt-2.5 text-xs text-muted-foreground">
           {justEnabled ? (
             <span>✓ You&apos;ll get a notification next time.</span>
+          ) : noAnswer ? (
+            <span>
+              Your browser didn&apos;t ask. Allow notifications from the bell or lock icon next to
+              the address.
+            </span>
           ) : support === 'denied' ? (
             <span>Notifications are blocked in your browser settings.</span>
           ) : (

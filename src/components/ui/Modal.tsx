@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 interface ModalProps {
   isOpen: boolean;
@@ -53,21 +54,30 @@ export function Modal({ isOpen, onClose, children }: ModalProps) {
 
   if (!isOpen) return null;
 
-  return (
+  // Rendered into <body> so no page layer (like the bottom bar with + and the
+  // theme switch) can sit on top of it.
+  return createPortal(
+    // The overlay scrolls, and the inner wrapper is at least screen height and
+    // centres the panel. A panel taller than the screen (Settings on a phone)
+    // then starts at the top and scrolls, instead of being centred with its
+    // top pushed off-screen out of reach.
     <div
-      className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50"
+      className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-black/30"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
-      <div
-        ref={modalRef}
-        // Same frosted glass as the + menu and project dropdown
-        className="text-foreground rounded-3xl p-6 max-w-md w-full border border-glass-border bg-glass-popover backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_60px_-16px_var(--glass-shadow)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {children}
+      <div className="flex min-h-full items-center justify-center p-4">
+        <div
+          ref={modalRef}
+          // Same frosted glass as the + menu and project dropdown
+          className="text-foreground rounded-3xl p-6 max-w-md w-full border border-glass-border bg-glass-popover backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_60px_-16px_var(--glass-shadow)]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

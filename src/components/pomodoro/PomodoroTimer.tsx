@@ -35,7 +35,7 @@ export function PomodoroTimer({
   onPomodoroComplete,
   onTimerStateChange,
 }: PomodoroTimerProps) {
-  const { playSound } = useAudio();
+  const { playSound, scheduleSound } = useAudio();
 
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
   const focusMinutes = useSettingsStore((s) => s.pomodoro);
@@ -64,6 +64,13 @@ export function PomodoroTimer({
   });
 
   const { timeLeft, timerState, mode: currentMode } = state;
+
+  // Book the finish sound for the exact end time, so it isn't late when the
+  // browser slows this tab's timers down. Pausing or resetting cancels it.
+  useEffect(() => {
+    if (timerState !== 'running' || state.endsAt === null) return;
+    return scheduleSound('complete', state.endsAt);
+  }, [timerState, state.endsAt, scheduleSound]);
 
   const categoryName = categories.find((c) => c.id === state.selectedCategory)?.name;
 

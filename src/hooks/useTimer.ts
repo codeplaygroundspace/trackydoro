@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useReducer } from 'react';
 
 import { secondsUntil } from '@/lib/date-utils';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -139,7 +139,12 @@ export const timerReducer = (state: TimerStateShape, action: TimerAction): Timer
 export function useTimer({ onPomodoroComplete, onTimerComplete }: UseTimerProps) {
   const [state, dispatch] = useReducer(timerReducer, initialState);
   const { saveSession, loadSession, clearSession } = useTimerPersistence();
-  const isInitialized = useRef(false);
+  // Becomes true once the saved session has been loaded into state. Until then
+  // nothing is saved, so the default idle state can never overwrite (or clear)
+  // a saved running timer. That used to happen on refresh: the page briefly
+  // swaps the timer for a loading skeleton, and the first mount wiped the
+  // session before the remount could restore it.
+  const [hydrated, markHydrated] = useReducer(() => true, false);
 
   // Load session on mount
   useEffect(() => {
@@ -147,7 +152,7 @@ export function useTimer({ onPomodoroComplete, onTimerComplete }: UseTimerProps)
     if (savedSession) {
       dispatch({ type: 'INITIALIZE', payload: savedSession });
     }
-    isInitialized.current = true;
+    markHydrated();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Run only once
 
@@ -203,14 +208,14 @@ export function useTimer({ onPomodoroComplete, onTimerComplete }: UseTimerProps)
 
   // Persist state changes
   useEffect(() => {
-    if (!isInitialized.current) return;
+    if (!hydrated) return;
 
     if (state.timerState === 'idle' && state.pomodorosCompleted === 0) {
       clearSession();
     } else {
       saveSession(state);
     }
-  }, [state, saveSession, clearSession]);
+  }, [state, hydrated, saveSession, clearSession]);
 
   const { pomodoro, shortBreak, longBreak } = useSettingsStore();
 
@@ -224,6 +229,6 @@ export function useTimer({ onPomodoroComplete, onTimerComplete }: UseTimerProps)
   return {
     state,
     dispatch,
-    isInitialized: isInitialized.current,
+    isInitialized: hydrated,
   };
 }

@@ -6,6 +6,7 @@ import {
   getNotificationSupport,
   type NotificationSupport,
   requestNotificationPermission,
+  showTestNotification,
 } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -20,6 +21,9 @@ export function NotificationSetting() {
   const setNotificationsEnabled = useSettingsStore((s) => s.setNotificationsEnabled);
   // Settings only renders client-side after a click, so reading the browser here is safe.
   const [support, setSupport] = useState<NotificationSupport>(getNotificationSupport);
+  // The browser gave no answer: the prompt was closed, or Chrome hid it behind
+  // a bell icon or stopped asking after earlier dismissals.
+  const [noAnswer, setNoAnswer] = useState(false);
 
   const isOn = notificationsEnabled && support === 'granted';
 
@@ -31,15 +35,19 @@ export function NotificationSetting() {
     // Ask from inside the click so Safari shows the prompt.
     const result = support === 'granted' ? 'granted' : await requestNotificationPermission();
     setSupport(result);
+    setNoAnswer(result === 'default');
     setNotificationsEnabled(result === 'granted');
+    if (result === 'granted') showTestNotification();
   };
 
   const hint =
     support === 'unsupported'
       ? "This browser doesn't support notifications."
       : support === 'denied'
-        ? "Notifications are blocked for this site. Allow them in your browser's site settings, then try again."
-        : 'Get a notification when a pomodoro or break ends while you are in another tab or app.';
+        ? 'Notifications are blocked for this site. Click the lock or settings icon next to the address, allow notifications, then reload.'
+        : noAnswer
+          ? "Your browser didn't ask. Click the bell or lock icon next to the address, choose Allow, then switch this on again."
+          : 'Get a notification when a pomodoro or break ends while you are in another tab or app.';
 
   return (
     <div className="mt-6 mb-6">
@@ -49,14 +57,32 @@ export function NotificationSetting() {
           <p id="notifications-label" className="font-medium">
             Notify me when the timer ends
           </p>
-          <p className="text-sm text-muted-foreground mt-1">{hint}</p>
+          <p
+            className={cn(
+              'text-sm mt-1',
+              noAnswer || support === 'denied' ? 'text-foreground' : 'text-muted-foreground',
+            )}
+            aria-live="polite"
+          >
+            {hint}
+          </p>
+          {isOn && (
+            <button
+              type="button"
+              onClick={showTestNotification}
+              className="mt-2 cursor-pointer rounded text-sm text-muted-foreground underline underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Send a test notification
+            </button>
+          )}
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={isOn}
           aria-labelledby="notifications-label"
-          disabled={support === 'unsupported'}
+          // Blocked or unsupported: the switch can't do anything, the hint says what to do.
+          disabled={support === 'unsupported' || support === 'denied'}
           onClick={handleToggle}
           className={cn(
             'relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 cursor-pointer',
