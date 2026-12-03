@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 
 import { ColorSquare } from '@/components/categories';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import { Category, TimerState } from '@/types';
 
 // Picking this item opens the add-project modal instead of selecting a project.
@@ -51,7 +52,17 @@ export function CategoryDropdown({
       onValueChange={handleValueChange}
       disabled={timerState !== 'idle'}
     >
-      <SelectTrigger aria-label="Select project for timer">
+      <SelectTrigger
+        aria-label="Select project for timer"
+        // Plain text by default. The glass pill appears on hover, keyboard focus or while open.
+        className={cn(
+          'border-transparent bg-transparent shadow-none transition-[background-color,border-color,box-shadow] duration-200',
+          'enabled:hover:shadow-[inset_0_1px_0_var(--glass-highlight),0_8px_24px_-12px_var(--glass-shadow)]',
+          'focus-visible:border-glass-border focus-visible:bg-glass',
+          'disabled:hover:border-transparent disabled:hover:bg-transparent',
+          'data-[state=open]:shadow-[inset_0_1px_0_var(--glass-highlight),0_8px_24px_-12px_var(--glass-shadow)]',
+        )}
+      >
         <SelectValue placeholder="What're you going to be working on?" />
       </SelectTrigger>
       <SelectContent>
