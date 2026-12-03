@@ -3,6 +3,7 @@
 import { Check } from 'lucide-react';
 import { useId, useState } from 'react';
 
+import { GlowCaretInput } from '@/components/ui';
 import { CATEGORY_COLOR_KEYS, normalizeColorKey } from '@/lib/theme-colors';
 import { cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -79,7 +80,7 @@ export function CategoryForm({ initialValues, onSubmit, onCancel }: CategoryForm
         <label htmlFor={`${id}-name`} className="block text-sm font-medium mb-1.5">
           Name
         </label>
-        <input
+        <GlowCaretInput
           id={`${id}-name`}
           type="text"
           value={name}
