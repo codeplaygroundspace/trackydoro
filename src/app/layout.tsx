@@ -64,15 +64,7 @@ export const metadata: Metadata = {
     description:
       'Boost your productivity with Trackydoro - a beautiful Pomodoro timer combined with visual habit tracking. Track focus time, build habits, and achieve your goals.',
     siteName: 'Trackydoro',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Trackydoro - Pomodoro Timer & Habit Tracker Interface Screenshot',
-        type: 'image/png',
-      },
-    ],
+    // The image comes from src/app/opengraph-image.tsx.
   },
   twitter: {
     card: 'summary_large_image',
@@ -81,7 +73,7 @@ export const metadata: Metadata = {
     title: 'Trackydoro - Pomodoro Timer & Habit Tracker',
     description:
       'Boost your productivity with the ultimate Pomodoro timer and habit tracker. Focus better, build habits, and achieve your goals.',
-    images: ['/og-image.png'],
+    // The image comes from src/app/twitter-image.tsx.
   },
   robots: {
     index: true,
