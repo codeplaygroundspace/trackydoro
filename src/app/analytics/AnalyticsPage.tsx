@@ -9,13 +9,14 @@ import {
   WeeklyChart,
   WeeklyTimeDistribution,
 } from '@/components/analytics';
-import { CategoryForm, CategoryGrid } from '@/components/categories';
+import { AddProjectModal, CategoryForm, CategoryGrid } from '@/components/categories';
 import { AppLayout } from '@/components/layouts';
-import { ConfirmDialog, Modal } from '@/components/ui';
+import { ConfirmDialog } from '@/components/ui';
 import { CategoryGridSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useAppLoading } from '@/hooks';
 import { useGlobalKeyboardShortcuts, useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { getCurrentMonthYear } from '@/lib/date-utils';
+import { categoryColor } from '@/lib/theme-colors';
 import { useStore } from '@/store/useStore';
 import { Category } from '@/types';
 
@@ -25,7 +26,6 @@ export default function AnalyticsPage() {
   const categoryData = useStore((state) => state.categoryData);
   const selectedCategory = useStore((state) => state.selectedCategory);
   const setSelectedCategory = useStore((state) => state.setSelectedCategory);
-  const addCategory = useStore((state) => state.addCategory);
   const updateCategory = useStore((state) => state.updateCategory);
   const deleteCategory = useStore((state) => state.deleteCategory);
   const reorderCategories = useStore((state) => state.reorderCategories);
@@ -146,7 +146,7 @@ export default function AnalyticsPage() {
         return {
           name: category.name,
           minutes: totalMinutes,
-          color: `oklch(var(--category-${category.colorKey}) / 1)`,
+          color: categoryColor(category.colorKey),
           hours: formatMinutes(totalMinutes),
         };
       })
@@ -320,16 +320,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Add Project Modal */}
-      <Modal isOpen={showAddCategory} onClose={() => setShowAddCategory(false)}>
-        <h3 className="text-xl font-semibold mb-4">Add New Project</h3>
-        <CategoryForm
-          onSubmit={(name, color, target) => {
-            addCategory(name, color, target);
-            setShowAddCategory(false);
-          }}
-          onCancel={() => setShowAddCategory(false)}
-        />
-      </Modal>
+      <AddProjectModal isOpen={showAddCategory} onClose={() => setShowAddCategory(false)} />
 
       {/* Delete Confirmation */}
       <ConfirmDialog

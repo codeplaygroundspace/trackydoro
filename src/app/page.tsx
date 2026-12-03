@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 
 import { AppMenu } from '@/components/AppMenu';
+import { AddProjectModal } from '@/components/categories';
 import { AppLayout } from '@/components/layouts';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
 import { Settings } from '@/components/Settings';
@@ -28,6 +29,7 @@ export default function Home() {
 
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showAddProject, setShowAddProject] = useState(false);
 
   const handlePomodoroComplete = (categoryId: string) => {
     recordPomodoro(categoryId);
@@ -113,6 +115,7 @@ export default function Home() {
               categories={categories}
               selectedCategory={selectedCategory}
               onCategoryChange={setSelectedCategory}
+              onAddProject={() => setShowAddProject(true)}
               onPomodoroComplete={handlePomodoroComplete}
               onTimerStateChange={setCurrentTimerState}
             />
@@ -123,6 +126,11 @@ export default function Home() {
       <Modal isOpen={showKeyboardShortcuts} onClose={() => setShowKeyboardShortcuts(false)}>
         <KeyboardShortcuts onClose={() => setShowKeyboardShortcuts(false)} />
       </Modal>
+      <AddProjectModal
+        isOpen={showAddProject}
+        onClose={() => setShowAddProject(false)}
+        onAdded={setSelectedCategory}
+      />
       <Modal isOpen={showSettings} onClose={() => setShowSettings(false)}>
         <Settings onClose={() => setShowSettings(false)} />
       </Modal>
