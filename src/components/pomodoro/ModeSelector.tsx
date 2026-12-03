@@ -46,6 +46,7 @@ export function ModeSelector({ currentMode, timerState, onSwitchMode }: ModeSele
       <BreakButton
         mode="longBreak"
         label="Long Break"
+        displayLabel="Looooong Break"
         active={currentMode === 'longBreak'}
         disabled={disabled}
         onClick={() => onSwitchMode('longBreak')}
@@ -65,12 +66,15 @@ const formatClock = (date: Date) =>
 function BreakButton({
   mode,
   label,
+  displayLabel = label,
   active,
   disabled,
   onClick,
 }: {
   mode: 'shortBreak' | 'longBreak';
   label: string;
+  /** Text shown on the button. The aria-label keeps the plain label. */
+  displayLabel?: string;
   active: boolean;
   disabled: boolean;
   onClick: () => void;
@@ -116,7 +120,7 @@ function BreakButton({
       aria-label={`Switch to ${label} mode, ${minutes} minutes`}
     >
       <span className={cn('transition-opacity duration-200 ease-out', expanded && 'opacity-0')}>
-        {label}
+        {displayLabel}
       </span>
 
       <AnimatePresence>
