@@ -83,6 +83,11 @@
   --gloss-star: oklch(0.55 0 0 / 0.55);
   --gloss-glow: oklch(0 0 0 / 0.22);
 
+  /* Break hover pill: soft sage, reads as rest */
+  --break-border: oklch(58% 0.09 160 / 0.6);
+  --break-glow: oklch(65% 0.1 160 / 0.35);
+  --break-icon: oklch(52% 0.09 160);
+
   /* App background grid */
   --grid-line: oklch(0 0 0 / 0.06);
   --grid-spot-1: oklch(1 0 0);
@@ -144,6 +149,10 @@
   --gloss-sweep: oklch(1 0 0);
   --gloss-star: oklch(1 0 0 / 0.85);
   --gloss-glow: oklch(1 0 0 / 0.14);
+
+  --break-border: oklch(80% 0.09 160 / 0.55);
+  --break-glow: oklch(80% 0.1 160 / 0.3);
+  --break-icon: oklch(82% 0.08 160);
 
   --grid-line: oklch(1 0 0 / 0.07);
   --grid-spot-1: oklch(0.25 0 0);

@@ -136,7 +136,11 @@ function BreakButton({
         {expanded && (
           <motion.span
             aria-hidden="true"
-            className="glass absolute -inset-y-px -left-px z-10 flex items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-3 pr-3.5 text-sm"
+            className={cn(
+              'glass absolute -inset-y-px -left-px z-10 flex items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-3 pr-3.5 text-sm',
+              // Soft sage edge and glow: green for rest
+              'border-(--break-border) shadow-[inset_0_1px_0_var(--glass-highlight),0_8px_24px_-12px_var(--glass-shadow),0_0_16px_-4px_var(--break-glow)]',
+            )}
             style={{ backgroundColor: 'var(--popover)', minWidth: expanded.from + 2 }}
             initial={{ width: expanded.from, opacity: 1 }}
             animate={{ width: 'auto', opacity: 1, transition: grow }}
@@ -148,11 +152,11 @@ function BreakButton({
               animate={{ opacity: 1, x: 0 }}
               transition={contents}
             >
-              <Timer className="size-4 shrink-0 text-muted-foreground" />
+              <Timer className="size-4 shrink-0 text-(--break-icon)" />
               <span className="font-semibold text-foreground">{minutes} min</span>
               <span className="text-muted-foreground/60">·</span>
               <span className="tabular-nums text-muted-foreground">{expanded.endsAt}</span>
-              <Coffee className="ml-1.5 size-4 shrink-0 text-muted-foreground" />
+              <Coffee className="ml-1.5 size-4 shrink-0 text-(--break-icon)" />
             </motion.span>
           </motion.span>
         )}
