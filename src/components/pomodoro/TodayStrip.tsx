@@ -15,7 +15,7 @@ interface TodayStripProps {
 
 /**
  * The line under the timer: the streak (once there is one), and how far today's focus on the
- * selected project is towards its daily target. Gives a reason to do one
+ * selected project is towards its daily target (once there is some). Hidden until then. Gives a reason to do one
  * more pomodoro today and to come back tomorrow.
  */
 export function TodayStrip({ category }: TodayStripProps) {
@@ -30,7 +30,9 @@ export function TodayStrip({ category }: TodayStripProps) {
     };
   }, [categoryData, category]);
 
-  if (!category) return null;
+  // Nothing to say before the first pomodoro: "0m of 1h 30m today" is just noise.
+  const showProgress = minutes > 0;
+  if (!category || (streak === 0 && !showProgress)) return null;
 
   const target = Math.max(category.target, 1);
   const progress = Math.min(minutes / target, 1);
@@ -54,37 +56,41 @@ export function TodayStrip({ category }: TodayStripProps) {
             <Flame aria-hidden="true" className="size-3.5 text-amber-500" />
             {streak}-day streak
           </span>
-          <span aria-hidden="true" className="opacity-40">
-            ·
-          </span>
+          {showProgress && (
+            <span aria-hidden="true" className="opacity-40">
+              ·
+            </span>
+          )}
         </>
       )}
 
-      <span className="inline-flex items-center gap-2">
-        <span
-          role="progressbar"
-          aria-label={`${category.name} today`}
-          aria-valuemin={0}
-          aria-valuemax={target}
-          aria-valuenow={Math.min(minutes, target)}
-          className="relative h-1 w-14 overflow-hidden rounded-full bg-muted"
-        >
-          <motion.span
-            className="absolute inset-y-0 left-0 rounded-full"
-            style={{ backgroundColor: categoryColor(category.colorKey) }}
-            initial={false}
-            animate={{ width: `${progress * 100}%` }}
-            transition={
-              reduceMotion ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
-            }
-          />
+      {showProgress && (
+        <span className="inline-flex items-center gap-2">
+          <span
+            role="progressbar"
+            aria-label={`${category.name} today`}
+            aria-valuemin={0}
+            aria-valuemax={target}
+            aria-valuenow={Math.min(minutes, target)}
+            className="relative h-1 w-14 overflow-hidden rounded-full bg-muted"
+          >
+            <motion.span
+              className="absolute inset-y-0 left-0 rounded-full"
+              style={{ backgroundColor: categoryColor(category.colorKey) }}
+              initial={false}
+              animate={{ width: `${progress * 100}%` }}
+              transition={
+                reduceMotion ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
+              }
+            />
+          </span>
+          <span className="tabular-nums">
+            {reached
+              ? `${category.name} target reached`
+              : `${formatDuration(minutes)} of ${formatDuration(target)} today`}
+          </span>
         </span>
-        <span className="tabular-nums">
-          {reached
-            ? `${category.name} target reached`
-            : `${formatDuration(minutes)} of ${formatDuration(target)} today`}
-        </span>
-      </span>
+      )}
     </motion.div>
   );
 }

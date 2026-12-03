@@ -12,13 +12,14 @@ import {
   Plus,
   Settings as SettingsIcon,
   Shield,
+  UserRound,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
-import { Settings } from '@/components/Settings';
+import { Auth } from '@/components/Auth';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   DropdownMenu,
@@ -48,20 +49,21 @@ const links: { href: string; label: string; icon: LucideIcon; external?: boolean
 ];
 
 interface AppMenuProps {
-  /** Opens the page's own settings modal. Without it the menu opens its own. */
+  /** Opens the timer settings. Only the timer page passes it: elsewhere they don't apply. */
   onSettings?: () => void;
   /** Shown only where shortcuts apply (the timer page). */
   onKeyboardShortcuts?: () => void;
 }
 
 /**
- * Floating bottom right controls on every page: the + menu (pages, settings,
- * info links) and the light/dark switch. The page you're on is left out.
+ * Floating bottom right controls on every page: the + menu (pages, timer
+ * settings on the timer page, account, info links) and the light/dark switch.
+ * The page you're on is left out.
  */
 export function AppMenu({ onSettings, onKeyboardShortcuts }: AppMenuProps) {
   const pathname = usePathname();
-  const [ownSettingsOpen, setOwnSettingsOpen] = useState(false);
-  const openSettings = onSettings ?? (() => setOwnSettingsOpen(true));
+  // The account (sign in to sync) matters on every page, so it isn't part of the timer settings.
+  const [accountOpen, setAccountOpen] = useState(false);
 
   // + icon motion: a quarter turn on hover, on to 135deg (an x) when open.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -76,7 +78,9 @@ export function AppMenu({ onSettings, onKeyboardShortcuts }: AppMenuProps) {
     <>
       <div className="fixed bottom-0 left-0 right-0 z-20 py-6 px-4 md:px-8 pointer-events-none">
         <div className="flex items-center justify-end gap-2 [&>*]:pointer-events-auto">
-          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+          {/* Not modal: a modal menu locks the page's scroll, which made the
+              scrollbar vanish and reappear (and the page jump) on every open. */}
+          <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger
               className="glass flex size-10 items-center justify-center rounded-full text-foreground cursor-pointer outline-none transition-colors hover:bg-glass-hover focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-glass-hover"
               aria-label="Open menu"
@@ -105,10 +109,16 @@ export function AppMenu({ onSettings, onKeyboardShortcuts }: AppMenuProps) {
                     </Link>
                   </DropdownMenuItem>
                 ))}
-              <DropdownMenuItem onSelect={openSettings}>
-                <SettingsIcon />
-                Settings
-                {onSettings && <DropdownMenuShortcut>S</DropdownMenuShortcut>}
+              {onSettings && (
+                <DropdownMenuItem onSelect={onSettings}>
+                  <SettingsIcon />
+                  Settings
+                  <DropdownMenuShortcut>S</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={() => setAccountOpen(true)}>
+                <UserRound />
+                Account
               </DropdownMenuItem>
               {onKeyboardShortcuts && (
                 <DropdownMenuItem className="hidden sm:flex" onSelect={onKeyboardShortcuts}>
@@ -145,11 +155,13 @@ export function AppMenu({ onSettings, onKeyboardShortcuts }: AppMenuProps) {
         </div>
       </div>
 
-      {!onSettings && (
-        <Modal isOpen={ownSettingsOpen} onClose={() => setOwnSettingsOpen(false)}>
-          <Settings onClose={() => setOwnSettingsOpen(false)} />
-        </Modal>
-      )}
+      <Modal isOpen={accountOpen} onClose={() => setAccountOpen(false)}>
+        <h3 className="text-2xl font-semibold mb-2">Account</h3>
+        <p className="text-sm text-muted-foreground mb-6">
+          Sign in to keep your projects and history safe and in sync across devices.
+        </p>
+        <Auth />
+      </Modal>
     </>
   );
 }

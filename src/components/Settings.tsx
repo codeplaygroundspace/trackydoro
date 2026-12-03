@@ -6,7 +6,6 @@ import { MAX_DURATION, MIN_DURATION } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/useSettingsStore';
 
-import { Auth } from './Auth';
 import { NotificationSetting } from './NotificationSetting';
 
 interface SettingsModalProps {
@@ -14,8 +13,8 @@ interface SettingsModalProps {
 }
 
 /**
- * A modal component that allows users to configure the durations for the Pomodoro timer,
- * manage their account, and change the application theme.
+ * The timer settings: durations and notifications. Only on the timer page;
+ * the account lives in its own item in the + menu.
  */
 export function Settings({ onClose }: SettingsModalProps) {
   const {
@@ -165,14 +164,6 @@ export function Settings({ onClose }: SettingsModalProps) {
       </form>
 
       <NotificationSetting />
-
-      {/* Account Section */}
-      <div className="mb-6">
-        <h4 className="text-lg font-semibold mb-3">Account</h4>
-        <div className="p-4 border border-border rounded-lg">
-          <Auth />
-        </div>
-      </div>
     </div>
   );
 }

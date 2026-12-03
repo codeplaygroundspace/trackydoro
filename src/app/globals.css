@@ -195,6 +195,19 @@
 /**
  * BASE STYLES
  */
+/* Always keep room for the scrollbar, so the page doesn't jump sideways
+   when a modal locks scrolling and the scrollbar disappears. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Radix (the project dropdown) locks scroll by adding a right margin the size
+   of the scrollbar. The gutter above already keeps that room, so the margin
+   would shift the page instead. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
 body {
   @apply bg-background text-foreground;
 }
