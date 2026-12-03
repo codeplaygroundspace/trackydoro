@@ -40,12 +40,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Sounds and images in /public keep the same file name when they change,
+      // so cache them for a day and refresh in the background, not forever.
+      // Pages are left to Next.js, which already sends the right headers
+      // (they used to be cached for a year, so visitors could miss updates).
       {
-        source: '/((?!api|_next/static|_next/image|favicon.ico).*)',
+        source: '/:dir(sounds|img)/:path*',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
           },
         ],
       },

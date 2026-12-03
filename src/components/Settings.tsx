@@ -146,7 +146,7 @@ export function Settings({ onClose }: SettingsModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer bg-card text-card-foreground hover:bg-card/70"
+            className="px-4 py-2 rounded-lg cursor-pointer outline-none bg-secondary text-secondary-foreground ring-1 ring-inset ring-transparent hover:bg-foreground/10 hover:ring-glass-border-hover focus-visible:ring-2 focus-visible:ring-ring"
           >
             Cancel
           </button>
