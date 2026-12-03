@@ -89,9 +89,15 @@ function BreakButton({
   };
   const close = () => setExpanded(null);
 
-  const transition = reduceMotion
+  // Soft ease-out, no bounce. The pill grows first, then its contents fade in.
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const grow = reduceMotion
     ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 420, damping: 34 };
+    : { width: { duration: 0.42, ease }, opacity: { duration: 0.2, ease: 'easeOut' as const } };
+  const shrink = reduceMotion
+    ? { duration: 0 }
+    : { width: { duration: 0.28, ease }, opacity: { duration: 0.2, ease: 'easeIn' as const } };
+  const contents = reduceMotion ? { duration: 0 } : { duration: 0.3, ease, delay: 0.1 };
 
   return (
     <button
@@ -109,7 +115,7 @@ function BreakButton({
       )}
       aria-label={`Switch to ${label} mode, ${minutes} minutes`}
     >
-      <span className={cn('transition-opacity duration-150', expanded && 'opacity-0')}>
+      <span className={cn('transition-opacity duration-200 ease-out', expanded && 'opacity-0')}>
         {label}
       </span>
 
@@ -120,15 +126,21 @@ function BreakButton({
             className="glass absolute -inset-y-px -left-px z-10 flex items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-3 pr-3.5 text-sm"
             style={{ backgroundColor: 'var(--popover)' }}
             initial={{ width: expanded.from, opacity: 0 }}
-            animate={{ width: 'auto', opacity: 1 }}
-            exit={{ width: expanded.from, opacity: 0 }}
-            transition={transition}
+            animate={{ width: 'auto', opacity: 1, transition: grow }}
+            exit={{ width: expanded.from, opacity: 0, transition: shrink }}
           >
-            <Timer className="size-4 shrink-0 text-muted-foreground" />
-            <span className="font-semibold text-foreground">{minutes} min</span>
-            <span className="text-muted-foreground/60">·</span>
-            <span className="tabular-nums text-muted-foreground">{expanded.endsAt}</span>
-            <Coffee className="ml-1.5 size-4 shrink-0 text-muted-foreground" />
+            <motion.span
+              className="flex items-center gap-2.5"
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={contents}
+            >
+              <Timer className="size-4 shrink-0 text-muted-foreground" />
+              <span className="font-semibold text-foreground">{minutes} min</span>
+              <span className="text-muted-foreground/60">·</span>
+              <span className="tabular-nums text-muted-foreground">{expanded.endsAt}</span>
+              <Coffee className="ml-1.5 size-4 shrink-0 text-muted-foreground" />
+            </motion.span>
           </motion.span>
         )}
       </AnimatePresence>
