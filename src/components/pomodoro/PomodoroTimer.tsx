@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAudio } from '@/hooks/useAudio';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import useTabClock from '@/hooks/useTabClock';
 import { useTimer } from '@/hooks/useTimer';
 import { formatTime } from '@/lib/date-utils';
+import { showTimerNotification } from '@/lib/notifications';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import { Category, TimerMode, TimerState } from '@/types';
 
 import { CategoryDropdown } from './CategoryDropdown';
@@ -18,6 +20,7 @@ interface PomodoroTimerProps {
   categories: Category[];
   selectedCategory: string;
   onCategoryChange: (categoryId: string) => void;
+  onAddProject: () => void;
   onPomodoroComplete: (categoryId: string) => void;
   onTimerStateChange?: (timerState: TimerState) => void;
 }
@@ -26,14 +29,24 @@ export function PomodoroTimer({
   categories,
   selectedCategory,
   onCategoryChange,
+  onAddProject,
   onPomodoroComplete,
   onTimerStateChange,
 }: PomodoroTimerProps) {
   const { playSound } = useAudio();
 
+  const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
+
   const { state, dispatch, isInitialized } = useTimer({
     onPomodoroComplete,
-    onTimerComplete: () => playSound('complete'),
+    onTimerComplete: (finishedMode) => {
+      playSound('complete');
+      // Only when the user is elsewhere: the sound already covers someone looking at the tab.
+      if (notificationsEnabled && !document.hasFocus()) {
+        const finishedCategory = categories.find((c) => c.id === selectedCategory)?.name;
+        showTimerNotification(finishedMode, finishedCategory);
+      }
+    },
   });
 
   const { timeLeft, timerState, mode: currentMode } = state;
@@ -49,13 +62,14 @@ export function PomodoroTimer({
     }
   }, [timerState, onTimerStateChange]);
 
-  // Effect to handle category selection persistence from the timer state
+  // Restore the project from a saved timer session, once. Running this on every
+  // category change would undo a selection made since (e.g. a newly added project).
+  const hasRestoredCategory = useRef(false);
   useEffect(() => {
-    if (isInitialized && state.selectedCategory) {
-      const categoryExists = categories.some((c) => c.id === state.selectedCategory);
-      if (categoryExists) {
-        onCategoryChange(state.selectedCategory);
-      }
+    if (hasRestoredCategory.current || !isInitialized || !state.selectedCategory) return;
+    if (categories.some((c) => c.id === state.selectedCategory)) {
+      hasRestoredCategory.current = true;
+      onCategoryChange(state.selectedCategory);
     }
   }, [isInitialized, state.selectedCategory, categories, onCategoryChange]);
 
@@ -157,6 +171,7 @@ export function PomodoroTimer({
             selectedCategory={selectedCategory}
             timerState={timerState}
             onCategoryChange={onCategoryChange}
+            onAddProject={onAddProject}
           />
         </div>
 

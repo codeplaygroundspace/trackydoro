@@ -1,3 +1,4 @@
+import { categoryColor } from '@/lib/theme-colors';
 import type { Category, CategoryData, DayData } from '@/types';
 
 /**
@@ -40,7 +41,7 @@ export const getSquareColor = (
 
   const percentage = Math.min(minutes / category.target, 1);
   const opacity = 0.2 + percentage * 0.8;
-  return `oklch(var(--category-${category.colorKey}) / ${opacity})`;
+  return categoryColor(category.colorKey, opacity);
 };
 
 /**
@@ -59,7 +60,7 @@ export const getTodayProgress = (
  * Get category background color
  */
 export const getCategoryBackgroundColor = (category: Category): string => {
-  return `oklch(var(--category-${category.colorKey}) / 1)`;
+  return categoryColor(category.colorKey);
 };
 
 /**

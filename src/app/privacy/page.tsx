@@ -7,7 +7,7 @@ export default function PrivacyPage() {
         <div className="max-w-3xl mx-auto">
           <article className="prose prose-gray dark:prose-invert max-w-none">
             <h1 className="text-4xl font-bold text-foreground mb-8">Privacy Policy</h1>
-            <p className="text-muted-foreground mb-8">Effective date: July 24, 2025</p>
+            <p className="text-muted-foreground mb-8">Effective date: December 3, 2026</p>
 
             <p className="text-muted-foreground mb-6">
               Trackydoro (&quot;us&quot;, &quot;we&quot;, or &quot;our&quot;) operates the
@@ -92,6 +92,18 @@ export default function PrivacyPage() {
               <li>Security Cookies. We use Security Cookies for security purposes.</li>
             </ul>
 
+            <h4 className="text-lg font-semibold text-foreground mt-4 mb-2">
+              Browser Notifications
+            </h4>
+            <p className="text-muted-foreground mb-8">
+              You can choose to turn on browser notifications in Settings so you know when a
+              pomodoro or break ends. This is optional and off by default. Your browser asks for
+              your permission first, and you can turn notifications off at any time in Settings or
+              in your browser&apos;s site settings. Notifications are created by your browser on
+              your device. We do not send them from our servers and we do not collect any data
+              through them.
+            </p>
+
             <h2 className="text-2xl font-semibold text-foreground mt-8 mb-4">Use of Data</h2>
             <p className="text-muted-foreground mb-4">
               Trackydoro uses the collected data for various purposes:
@@ -113,7 +125,7 @@ export default function PrivacyPage() {
 
             <h2 className="text-2xl font-semibold text-foreground mt-8 mb-4">Transfer Of Data</h2>
             <p className="text-muted-foreground mb-4">
-              Your information, including Personal Data, may be transferred to — and maintained on —
+              Your information, including Personal Data, may be transferred to, and maintained on,
               computers located outside of your state, province, country or other governmental
               jurisdiction where the data protection laws may differ than those from your
               jurisdiction.

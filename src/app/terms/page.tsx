@@ -9,7 +9,7 @@ export default function TermsPage() {
           <article className="prose prose-gray dark:prose-invert max-w-none">
             <h1 className="text-4xl font-bold text-foreground mb-8">Trackydoro</h1>
             <h2 className="text-2xl font-semibold text-foreground mb-4">Terms and Conditions</h2>
-            <p className="text-muted-foreground mb-8">Last Updated: July 24, 2025</p>
+            <p className="text-muted-foreground mb-8">Last Updated: December 3, 2026</p>
 
             <p className="text-muted-foreground mb-8">
               Please read these Terms and Conditions carefully before using our services.

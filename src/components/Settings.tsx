@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/useSettingsStore';
 
 import { Auth } from './Auth';
+import { NotificationSetting } from './NotificationSetting';
 
 interface SettingsModalProps {
   onClose: () => void;
@@ -162,6 +163,8 @@ export function Settings({ onClose }: SettingsModalProps) {
           </button>
         </div>
       </form>
+
+      <NotificationSetting />
 
       {/* Account Section */}
       <div className="mb-6">

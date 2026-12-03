@@ -19,7 +19,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { auth } from '@/lib/firebase';
-import { type CategoryColorKey, COLOR_MIGRATION_MAP } from '@/lib/theme-colors';
+import { type CategoryColorKey, COLOR_MIGRATION_MAP, normalizeColorKey } from '@/lib/theme-colors';
 import {
   loadUserProjectsFromCloud,
   markLocalDataTimestamp,
@@ -39,7 +39,8 @@ interface PomodoroStore {
   isCloudSynced: boolean;
 
   // Actions
-  addCategory: (name: string, colorKey: CategoryColorKey, target: number) => void;
+  /** Adds a project and returns its id. */
+  addCategory: (name: string, colorKey: CategoryColorKey, target: number) => string;
   updateCategory: (id: string, name: string, colorKey: CategoryColorKey, target: number) => void;
   deleteCategory: (id: string) => void;
   reorderCategories: (newOrder: Category[]) => void;
@@ -135,6 +136,8 @@ export const useStore = create<PomodoroStore>()(
 
         // Auto-sync to cloud after critical changes
         get().syncToCloud();
+
+        return newCategory.id;
       },
 
       updateCategory: (id, name, colorKey, target) => {
@@ -220,13 +223,13 @@ export const useStore = create<PomodoroStore>()(
     }),
     {
       name: 'pomodoro-storage',
-      version: 1,
+      version: 2,
       migrate: (persistedState: any) => {
         if (!persistedState || !Array.isArray(persistedState.categories)) return persistedState;
 
         const migratedCategories = persistedState.categories.map((cat: any) => {
           if (cat && typeof cat === 'object') {
-            if ('colorKey' in cat) return cat; // already migrated
+            if ('colorKey' in cat) return { ...cat, colorKey: normalizeColorKey(cat.colorKey) };
             const hex: string | undefined = cat.color;
             const colorKey: CategoryColorKey =
               (hex && COLOR_MIGRATION_MAP[hex.toLowerCase() as keyof typeof COLOR_MIGRATION_MAP]) ||

@@ -55,14 +55,15 @@ export function Modal({ isOpen, onClose, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 backdrop-blur-sm z-50"
+      className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
         ref={modalRef}
-        className="bg-card text-card-foreground rounded-xl p-6 max-w-md w-full shadow-2xl border border-border"
+        // Same frosted glass as the + menu and project dropdown
+        className="text-foreground rounded-3xl p-6 max-w-md w-full border border-glass-border bg-glass-popover backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_60px_-16px_var(--glass-shadow)]"
         onClick={(e) => e.stopPropagation()}
       >
         {children}

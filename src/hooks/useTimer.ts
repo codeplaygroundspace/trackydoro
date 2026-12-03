@@ -33,7 +33,7 @@ export type TimerAction =
 
 interface UseTimerProps {
   onPomodoroComplete: (categoryId: string) => void;
-  onTimerComplete?: () => void;
+  onTimerComplete?: (finishedMode: TimerMode) => void;
 }
 
 // 2. Initial State Logic
@@ -190,7 +190,7 @@ export function useTimer({ onPomodoroComplete, onTimerComplete }: UseTimerProps)
       if (state.mode === 'pomodoro') {
         onPomodoroComplete(state.selectedCategory);
       }
-      onTimerComplete?.();
+      onTimerComplete?.(state.mode);
     }
   }, [
     state.timeLeft,

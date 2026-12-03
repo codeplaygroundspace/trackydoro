@@ -20,9 +20,9 @@
   --category-purple: 69.21% 0.187 283.71;
   --category-amber: 84.56% 0.124 70.08;
   --category-red: 72.8% 0.181 25.34;
-  --category-teal: 74.99% 0.123 180.72;
+  --category-sky: 77% 0.12 228;
   --category-pink: 76.93% 0.173 358.41;
-  --category-indigo: 65.98% 0.173 274.04;
+  --category-fuchsia: 72% 0.2 322;
   --category-lime: 84.6% 0.163 127.39;
   --category-orange: 78.1% 0.155 41.15;
 }
@@ -120,7 +120,7 @@
   --ring: oklch(0.97 0 0 / 0.5);
 
   --glass: oklch(1 0 0 / 0.04);
-  --glass-hover: oklch(1 0 0 / 0.07);
+  --glass-hover: oklch(1 0 0 / 0.1);
   --glass-border: oklch(1 0 0 / 0.1);
   --glass-border-hover: oklch(1 0 0 / 0.2);
   --glass-highlight: oklch(1 0 0 / 0.08);
@@ -193,14 +193,17 @@ body {
   background-position: center;
 }
 
-/* Shared frosted glass surface */
-.glass {
-  border: 1px solid var(--glass-border);
-  background-color: var(--glass);
-  backdrop-filter: blur(12px);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    0 8px 24px -12px var(--glass-shadow);
+/* Shared frosted glass surface. In the components layer so hover:bg-* and
+   other utilities on the same element can override it. */
+@layer components {
+  .glass {
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 8px 24px -12px var(--glass-shadow);
+  }
 }
 
 /* Dropdown open/close animation (Radix sets data-state) */
