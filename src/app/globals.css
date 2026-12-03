@@ -74,6 +74,14 @@
   --glass-popover: oklch(1 0 0 / 0.75);
   --glass-item-hover: oklch(0 0 0 / 0.06);
 
+  /* Selected mode button (glossy glass with a travelling silver edge) */
+  --mode-fill-top: oklch(1 0 0 / 0.95);
+  --mode-fill-bottom: oklch(0.95 0 0 / 0.85);
+  --mode-ring: oklch(0 0 0 / 0.12);
+  --mode-sweep: oklch(0.45 0 0);
+  --mode-star: oklch(0.55 0 0 / 0.55);
+  --mode-glow: oklch(0 0 0 / 0.22);
+
   /* App background grid */
   --grid-line: oklch(0 0 0 / 0.06);
   --grid-spot-1: oklch(1 0 0);
@@ -127,6 +135,13 @@
   --glass-shadow: oklch(0 0 0 / 0.8);
   --glass-popover: oklch(0.21 0 0 / 0.7);
   --glass-item-hover: oklch(1 0 0 / 0.08);
+
+  --mode-fill-top: oklch(1 0 0 / 0.14);
+  --mode-fill-bottom: oklch(1 0 0 / 0.02);
+  --mode-ring: oklch(1 0 0 / 0.16);
+  --mode-sweep: oklch(1 0 0);
+  --mode-star: oklch(1 0 0 / 0.85);
+  --mode-glow: oklch(1 0 0 / 0.14);
 
   --grid-line: oklch(1 0 0 / 0.07);
   --grid-spot-1: oklch(0.25 0 0);
@@ -203,6 +218,84 @@ body {
     box-shadow:
       inset 0 1px 0 var(--glass-highlight),
       0 8px 24px -12px var(--glass-shadow);
+  }
+}
+
+/* Selected mode button: glossy glass, a silver light that travels around the
+   rounded edge, and a few faint twinkling specks. */
+@property --mode-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@layer components {
+  .mode-active {
+    position: relative;
+    isolation: isolate;
+    border-color: transparent;
+    background-image: linear-gradient(180deg, var(--mode-fill-top), var(--mode-fill-bottom));
+    box-shadow:
+      inset 0 0 0 1px var(--mode-ring),
+      inset 0 1px 0 var(--glass-highlight),
+      0 0 18px -6px var(--mode-glow),
+      0 10px 24px -14px var(--glass-shadow);
+  }
+  /* The travelling light, masked down to a 1px ring */
+  .mode-active::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--mode-angle),
+      transparent 0deg,
+      transparent 200deg,
+      color-mix(in oklch, var(--mode-sweep) 40%, transparent) 280deg,
+      var(--mode-sweep) 330deg,
+      transparent 360deg
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: mode-sweep 4s linear infinite;
+    pointer-events: none;
+  }
+  /* Specks of light near the top edge */
+  .mode-active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      radial-gradient(1px 1px at 18% 22%, var(--mode-star), transparent),
+      radial-gradient(1.5px 1.5px at 46% 14%, var(--mode-star), transparent),
+      radial-gradient(1px 1px at 71% 30%, var(--mode-star), transparent),
+      radial-gradient(1px 1px at 86% 18%, var(--mode-star), transparent),
+      radial-gradient(1px 1px at 32% 72%, var(--mode-star), transparent);
+    animation: mode-twinkle 3.2s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+}
+@keyframes mode-sweep {
+  to {
+    --mode-angle: 360deg;
+  }
+}
+@keyframes mode-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-active::before,
+  .mode-active::after {
+    animation: none;
   }
 }
 

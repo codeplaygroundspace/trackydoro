@@ -16,10 +16,10 @@ interface ModeSelectorProps {
 
 const modeButton = (active: boolean, disabled: boolean) =>
   cn(
-    'px-4 py-2 text-xs font-medium rounded-lg transition-colors',
+    'px-4 py-2 text-xs font-medium rounded-xl border transition-colors',
     active
-      ? 'bg-secondary/50 text-secondary-foreground border border-foreground'
-      : 'text-secondary-foreground/70 hover:bg-secondary/90 hover:text-secondary-foreground border border-foreground/10',
+      ? 'mode-active text-foreground'
+      : 'text-secondary-foreground/70 hover:bg-secondary/90 hover:text-secondary-foreground border-foreground/10',
     disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
   );
 
