@@ -1,7 +1,6 @@
 'use client';
 
 import { formatMinutes, getDateDisplay } from '@/lib/date-utils';
-import { dayKeyToDate } from '@/lib/stats';
 
 interface CategorySquareProps {
   date: string;
@@ -21,8 +20,6 @@ export function CategorySquare({
   isToday,
   isFuture = false,
 }: CategorySquareProps) {
-  // A YYYY-MM-DD string parses as UTC midnight, the day before west of UTC.
-  const dayNumber = dayKeyToDate(date).getDate();
   const label = `${getDateDisplay(date)}: ${
     pomodoros > 0
       ? `${formatMinutes(minutes)}, ${pomodoros} ${pomodoros === 1 ? 'pomodoro' : 'pomodoros'}`
@@ -30,23 +27,18 @@ export function CategorySquare({
   }`;
 
   return (
-    <div className="flex flex-col items-center">
-      <div
-        className={`text-[9px] mb-1 ${isToday ? 'text-primary font-bold' : 'text-muted-foreground'}`}
-      >
-        {dayNumber}
-      </div>
-
+    <div className="flex justify-center">
       <div
         role="img"
-        aria-label={isFuture ? getDateDisplay(date) : label}
+        aria-label={`${isToday ? 'Today, ' : ''}${isFuture ? getDateDisplay(date) : label}`}
         title={isFuture ? undefined : label}
-        className={`w-8 h-8 rounded-lg relative flex items-center justify-center text-xs font-bold ${
+        className={`aspect-square w-full max-w-10 rounded-md relative flex items-center justify-center text-xs font-bold ${
           isFuture ? 'opacity-40' : ''
         }`}
         style={{
           backgroundColor: color,
-          ...(isToday ? { boxShadow: '0 0 0 2px var(--primary)' } : {}),
+          // A gap between the square and the ring keeps it visible on any colour.
+          ...(isToday ? { boxShadow: '0 0 0 2px var(--card), 0 0 0 4px var(--primary)' } : {}),
         }}
       >
         {pomodoros > 0 && pomodoros}

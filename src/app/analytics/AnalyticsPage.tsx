@@ -174,94 +174,36 @@ export default function AnalyticsPage() {
   );
 
   return (
-    <AppLayout>
+    <AppLayout background="plain">
       <PageContainer>
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-2xl font-bold text-foreground">Analytics</h1>
-          {stats && week && (
-            <WeekNavigator
-              label={
-                stats.isCurrentWeek
-                  ? 'This week'
-                  : week === addDays(weekStart(today!), -7)
-                    ? 'Last week'
-                    : `Week of ${shortDate(week)}`
-              }
-              canGoBack={stats.canGoBack}
-              canGoForward={stats.canGoForward}
-              onBack={() => setWeek(addDays(week, -7))}
-              onForward={() => setWeek(addDays(week, 7))}
-              onToday={stats.isCurrentWeek ? undefined : () => setWeek(weekStart(today!))}
-            />
-          )}
-        </div>
+        <h1 className="mb-6 text-2xl font-bold text-foreground">Analytics</h1>
 
         {!isLoading && stats && week && today ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-            {/* The numbers come first on a phone, before the list of projects. */}
-            <div className="space-y-6 lg:order-2 lg:col-span-2">
-              <WeekSummary
-                summary={stats.summary}
-                isCurrentWeek={stats.isCurrentWeek}
-                streak={stats.streak}
-              />
+          <div className="space-y-6">
+            <WeekSummary
+              summary={stats.summary}
+              isCurrentWeek={stats.isCurrentWeek}
+              streak={stats.streak}
+            />
 
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <StatCard
-                  title="Focus time"
-                  value={formatDuration(stats.summary.minutes)}
-                  icon={Timer}
-                  {...comparisonDetail(stats.comparison.change, stats.isCurrentWeek)}
-                />
-                <StatCard
-                  title="Pomodoros"
-                  value={stats.summary.pomodoros.toString()}
-                  icon={Clock}
-                />
-                <StatCard
-                  title="Active days"
-                  value={`${stats.summary.activeDays}/${stats.possibleDays}`}
-                  icon={CalendarCheck}
-                />
-                <StatCard
-                  title="Targets met"
-                  value={stats.goalDays.toString()}
-                  icon={Target}
-                  detail={
-                    stats.goalChances > 0
-                      ? `of ${stats.goalChances} possible${stats.isCurrentWeek ? ' so far' : ''}`
-                      : undefined
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+              {/* The week: which one it is, its days with today circled, and each project under them. */}
+              <section className={`${panelClass} lg:col-span-1 lg:self-start`}>
+                <WeekNavigator
+                  label={
+                    stats.isCurrentWeek
+                      ? 'This week'
+                      : week === addDays(weekStart(today), -7)
+                        ? 'Last week'
+                        : `Week of ${shortDate(week)}`
                   }
+                  range={`${shortDate(week)} to ${shortDate(addDays(week, 6))}`}
+                  canGoBack={stats.canGoBack}
+                  canGoForward={stats.canGoForward}
+                  onBack={() => setWeek(addDays(week, -7))}
+                  onForward={() => setWeek(addDays(week, 7))}
+                  onToday={stats.isCurrentWeek ? undefined : () => setWeek(weekStart(today))}
                 />
-              </div>
-
-              <WeeklyChart days={stats.days} projects={stats.projects} today={today} />
-              <ProjectsThisWeek rows={stats.projects} />
-              <FocusCalendar
-                weeks={stats.calendar}
-                today={today}
-                selectedWeek={week}
-                onSelectWeek={setWeek}
-              />
-
-              <PeakProductivityTimes data={stats.hourly} />
-            </div>
-
-            <div className="lg:order-1 lg:col-span-1">
-              <div className={panelClass}>
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-base font-semibold text-foreground">
-                    Your projects ({categories.length})
-                  </h2>
-                  <button
-                    onClick={() => setShowAddCategory(true)}
-                    className="flex items-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer text-sm font-medium"
-                    aria-label="Add new category (Cmd/Ctrl+N)"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add
-                  </button>
-                </div>
                 <CategoryGrid
                   categories={categories}
                   categoryData={categoryData}
@@ -282,6 +224,57 @@ export default function AnalyticsPage() {
                     />
                   )}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowAddCategory(true)}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border/60 py-2.5 text-sm text-muted-foreground transition-colors hover:border-border hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label="Add a project (Cmd/Ctrl+N)"
+                >
+                  <Plus className="size-4" />
+                  Add project
+                </button>
+              </section>
+
+              <div className="space-y-6 lg:col-span-2">
+                {/* One panel for the four numbers instead of four more boxes. */}
+                <div className={`${panelClass} grid grid-cols-2 gap-6 md:grid-cols-4`}>
+                  <StatCard
+                    title="Focus time"
+                    value={formatDuration(stats.summary.minutes)}
+                    icon={Timer}
+                    {...comparisonDetail(stats.comparison.change, stats.isCurrentWeek)}
+                  />
+                  <StatCard
+                    title="Pomodoros"
+                    value={stats.summary.pomodoros.toString()}
+                    icon={Clock}
+                  />
+                  <StatCard
+                    title="Active days"
+                    value={`${stats.summary.activeDays}/${stats.possibleDays}`}
+                    icon={CalendarCheck}
+                  />
+                  <StatCard
+                    title="Targets met"
+                    value={stats.goalDays.toString()}
+                    icon={Target}
+                    detail={
+                      stats.goalChances > 0
+                        ? `of ${stats.goalChances} possible${stats.isCurrentWeek ? ' so far' : ''}`
+                        : undefined
+                    }
+                  />
+                </div>
+
+                <WeeklyChart days={stats.days} projects={stats.projects} today={today} />
+                <ProjectsThisWeek rows={stats.projects} />
+                <FocusCalendar
+                  weeks={stats.calendar}
+                  today={today}
+                  selectedWeek={week}
+                  onSelectWeek={setWeek}
+                />
+                <PeakProductivityTimes data={stats.hourly} />
               </div>
             </div>
           </div>
@@ -330,6 +323,8 @@ function comparisonDetail(
 
 interface WeekNavigatorProps {
   label: string;
+  /** "Nov 30 to Dec 6". */
+  range: string;
   canGoBack: boolean;
   canGoForward: boolean;
   onBack: () => void;
@@ -340,6 +335,7 @@ interface WeekNavigatorProps {
 
 function WeekNavigator({
   label,
+  range,
   canGoBack,
   canGoForward,
   onBack,
@@ -349,40 +345,40 @@ function WeekNavigator({
   const arrow =
     'grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   return (
-    <div className="flex items-center gap-1">
-      {onToday && (
+    <div className="mb-4 flex items-center justify-between gap-2">
+      <div aria-live="polite" className="min-w-0">
+        <h2 className="text-base font-semibold text-foreground">{label}</h2>
+        <p className="text-xs text-muted-foreground tabular-nums">{range}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        {onToday && (
+          <button
+            type="button"
+            onClick={onToday}
+            className="mr-1 rounded-lg border border-border/60 px-2.5 py-1 text-xs text-foreground hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Today
+          </button>
+        )}
         <button
           type="button"
-          onClick={onToday}
-          className="mr-1 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+          onClick={onBack}
+          disabled={!canGoBack}
+          aria-label="Previous week"
+          className={arrow}
         >
-          This week
+          <ChevronLeft className="size-4" />
         </button>
-      )}
-      <button
-        type="button"
-        onClick={onBack}
-        disabled={!canGoBack}
-        aria-label="Previous week"
-        className={arrow}
-      >
-        <ChevronLeft className="size-4" />
-      </button>
-      <span
-        aria-live="polite"
-        className="min-w-28 text-center text-sm font-medium text-foreground tabular-nums"
-      >
-        {label}
-      </span>
-      <button
-        type="button"
-        onClick={onForward}
-        disabled={!canGoForward}
-        aria-label="Next week"
-        className={arrow}
-      >
-        <ChevronRight className="size-4" />
-      </button>
+        <button
+          type="button"
+          onClick={onForward}
+          disabled={!canGoForward}
+          aria-label="Next week"
+          className={arrow}
+        >
+          <ChevronRight className="size-4" />
+        </button>
+      </div>
     </div>
   );
 }

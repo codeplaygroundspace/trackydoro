@@ -1,7 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
 
-import { panelClass } from './Panel';
-
 interface StatCardProps {
   title: string;
   value: string;
@@ -21,8 +19,8 @@ export function StatCard({ title, value, icon: Icon, detail, trend }: StatCardPr
         : 'text-muted-foreground';
 
   return (
-    <div className={panelClass}>
-      <Icon aria-hidden="true" className="size-4 text-muted-foreground mb-3" />
+    <div>
+      <Icon aria-hidden="true" className="size-4 text-muted-foreground mb-2" />
       <p className="text-2xl font-bold text-foreground tabular-nums">{value}</p>
       <p className="text-sm font-medium text-muted-foreground">{title}</p>
       {detail && <p className={`text-xs mt-1 ${detailColor}`}>{detail}</p>}

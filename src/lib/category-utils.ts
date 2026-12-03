@@ -50,8 +50,3 @@ export const getSquareColor = (
 export const getCategoryBackgroundColor = (category: Category): string => {
   return categoryColor(category.colorKey);
 };
-
-/**
- * Calendar constants
- */
-export const WEEKDAY_HEADERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
