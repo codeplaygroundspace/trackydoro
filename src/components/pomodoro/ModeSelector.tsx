@@ -83,9 +83,13 @@ function BreakButton({
   const reduceMotion = useReducedMotion();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState<{ from: number; endsAt: string } | null>(null);
+  // Keeps this button above its neighbours while the pill is open or closing,
+  // so the next button never draws on top of it.
+  const [raised, setRaised] = useState(false);
 
   const open = () => {
     if (disabled || !buttonRef.current) return;
+    setRaised(true);
     setExpanded({
       from: buttonRef.current.offsetWidth,
       endsAt: formatClock(new Date(Date.now() + minutes * 60_000)),
@@ -119,6 +123,7 @@ function BreakButton({
         modeButton(active, disabled),
         // The long break is twice as wide as the short one.
         mode === 'shortBreak' ? 'w-26' : 'w-52 max-w-full',
+        raised && 'z-20',
         expanded && 'border-transparent bg-transparent hover:bg-transparent',
       )}
       aria-label={`Switch to ${label} mode, ${minutes} minutes`}
@@ -127,7 +132,7 @@ function BreakButton({
         {displayLabel}
       </span>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => setRaised(false)}>
         {expanded && (
           <motion.span
             aria-hidden="true"
