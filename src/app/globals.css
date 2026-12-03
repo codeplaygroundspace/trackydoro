@@ -293,6 +293,37 @@ body {
     pointer-events: none;
   }
 }
+/* Freezes the light and specks in place (the timer is paused) */
+.glass-sweep-paused::before,
+.glass-sweep-paused::after {
+  animation-play-state: paused;
+}
+/* Session finished: the light races round a few times with a glow, then settles.
+   glass-sweep-rest tints it sage (focus done, time to rest). */
+.glass-sweep-rest {
+  --gloss-sweep: var(--break-icon);
+}
+.glass-sweep-celebrate {
+  animation: glass-celebrate-glow 2.2s ease-out;
+}
+.glass-sweep-celebrate::before {
+  animation: glass-sweep 0.7s linear 3;
+}
+@keyframes glass-celebrate-glow {
+  15% {
+    box-shadow:
+      inset 0 0 0 1px var(--gloss-ring),
+      inset 0 1px 0 var(--glass-highlight),
+      0 0 36px 2px color-mix(in oklch, var(--gloss-sweep) 45%, transparent),
+      0 10px 24px -14px var(--glass-shadow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-sweep-celebrate,
+  .glass-sweep-celebrate::before {
+    animation: none;
+  }
+}
 @keyframes glass-sweep {
   to {
     --sweep-angle: 360deg;
@@ -309,6 +340,36 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .glass-sweep::before,
   .glass-sweep::after {
+    animation: none;
+  }
+}
+
+/* Glowing text caret (GlowCaretInput): a soft light line that breathes
+   instead of blinking. It holds solid for a moment after each move. */
+@layer components {
+  .glow-caret {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--foreground) 55%, transparent),
+      var(--foreground) 30%,
+      var(--foreground) 70%,
+      color-mix(in oklch, var(--foreground) 55%, transparent)
+    );
+    box-shadow:
+      0 0 4px 0 color-mix(in oklch, var(--foreground) 80%, transparent),
+      0 0 12px 2px color-mix(in oklch, var(--foreground) 35%, transparent),
+      0 0 24px 4px color-mix(in oklch, var(--foreground) 12%, transparent);
+    animation: glow-caret-breathe 1.2s ease-in-out 0.5s infinite alternate;
+  }
+}
+@keyframes glow-caret-breathe {
+  to {
+    opacity: 0.25;
+    box-shadow: 0 0 2px 0 color-mix(in oklch, var(--foreground) 40%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow-caret {
     animation: none;
   }
 }

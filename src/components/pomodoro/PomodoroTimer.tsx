@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useAudio } from '@/hooks/useAudio';
@@ -12,6 +13,7 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { Category, TimerMode, TimerState } from '@/types';
 
 import { CategoryDropdown } from './CategoryDropdown';
+import { FinishCard, type FinishedSession } from './FinishCard';
 import { ModeSelector } from './ModeSelector';
 import { TimerControlButtons } from './TimerControlButtons';
 import { TimerDisplay } from './TimerDisplay';
@@ -36,14 +38,26 @@ export function PomodoroTimer({
   const { playSound } = useAudio();
 
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
+  const focusMinutes = useSettingsStore((s) => s.pomodoro);
+
+  // The session that just ended, until the user acts on it (drives the finish card and tab title).
+  const [finished, setFinished] = useState<FinishedSession | null>(null);
+  // Short celebration on the play button: sage after focus, silver after a break.
+  const [celebrate, setCelebrate] = useState<'rest' | 'focus' | null>(null);
+  const celebrateTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(celebrateTimer.current), []);
 
   const { state, dispatch, isInitialized } = useTimer({
     onPomodoroComplete,
     onTimerComplete: (finishedMode) => {
       playSound('complete');
+      const finishedCategory = categories.find((c) => c.id === selectedCategory)?.name;
+      setFinished({ mode: finishedMode, minutes: focusMinutes, project: finishedCategory });
+      setCelebrate(finishedMode === 'pomodoro' ? 'rest' : 'focus');
+      window.clearTimeout(celebrateTimer.current);
+      celebrateTimer.current = window.setTimeout(() => setCelebrate(null), 2200);
       // Only when the user is elsewhere: the sound already covers someone looking at the tab.
       if (notificationsEnabled && !document.hasFocus()) {
-        const finishedCategory = categories.find((c) => c.id === selectedCategory)?.name;
         showTimerNotification(finishedMode, finishedCategory);
       }
     },
@@ -53,7 +67,12 @@ export function PomodoroTimer({
 
   const categoryName = categories.find((c) => c.id === state.selectedCategory)?.name;
 
-  useTabClock(formatTime(timeLeft), categoryName);
+  useTabClock({
+    timeLeft: formatTime(timeLeft),
+    category: categoryName,
+    mode: currentMode,
+    finishedMode: finished?.mode,
+  });
 
   // Notify parent component of timer state changes
   useEffect(() => {
@@ -96,6 +115,7 @@ export function PomodoroTimer({
 
   const handleStart = () => {
     if (!selectedCategory) return;
+    setFinished(null);
     playSound('start');
     dispatch({ type: 'START', payload: { categoryId: selectedCategory, now: Date.now() } });
   };
@@ -105,16 +125,19 @@ export function PomodoroTimer({
   };
 
   const handleResume = () => {
+    setFinished(null);
     playSound('start');
     dispatch({ type: 'RESUME', payload: { now: Date.now() } });
   };
 
   const handleReset = () => {
+    setFinished(null);
     playSound('reset');
     dispatch({ type: 'RESET' });
   };
 
   const handleSwitchMode = (mode: TimerMode) => {
+    setFinished(null);
     dispatch({ type: 'SWITCH_MODE', payload: { mode } });
   };
 
@@ -186,16 +209,34 @@ export function PomodoroTimer({
           />
         )}
 
-        {/* Timer control buttons below the timer */}
-        <TimerControlButtons
-          timerState={timerState}
-          hasCategories={categories.length > 0}
-          selectedCategory={selectedCategory}
-          onStart={handleStart}
-          onPause={handlePause}
-          onResume={handleResume}
-          onReset={handleReset}
-        />
+        {/* Timer control buttons below the timer. The finish card floats
+            underneath, so showing it doesn't shift the timer. */}
+        <div className="relative">
+          <TimerControlButtons
+            timerState={timerState}
+            hasCategories={categories.length > 0}
+            selectedCategory={selectedCategory}
+            celebrate={celebrate}
+            onStart={handleStart}
+            onPause={handlePause}
+            onResume={handleResume}
+            onReset={handleReset}
+          />
+          <div className="absolute inset-x-0 top-full mt-5 flex justify-center">
+            <AnimatePresence>
+              {finished && (
+                <FinishCard
+                  finished={finished}
+                  nextRound={state.pomodorosCompleted + 1}
+                  onPrimary={handleStart}
+                  onSecondary={() =>
+                    finished.mode === 'pomodoro' ? handleSwitchMode('pomodoro') : setFinished(null)
+                  }
+                />
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </div>
   );

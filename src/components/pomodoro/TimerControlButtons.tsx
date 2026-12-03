@@ -13,6 +13,8 @@ interface TimerControlButtonsProps {
   timerState: TimerState;
   hasCategories: boolean;
   selectedCategory: string;
+  /** Brief celebration when a session ends: 'rest' (sage) after focus, 'focus' (silver) after a break. */
+  celebrate?: 'rest' | 'focus' | null;
   onStart: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -23,6 +25,7 @@ export function TimerControlButtons({
   timerState,
   hasCategories,
   selectedCategory,
+  celebrate,
   onStart,
   onPause,
   onResume,
@@ -31,31 +34,36 @@ export function TimerControlButtons({
   return (
     <div className="text-center">
       <div className="flex items-center justify-center gap-4">
-        {/* Main control button */}
-        <div>
-          {timerState === 'idle' && hasCategories && (
-            <button
-              onClick={onStart}
-              disabled={!selectedCategory}
-              className={cn(mainButton, 'disabled:opacity-50 disabled:cursor-not-allowed')}
-              aria-label="Start timer (Spacebar)"
-            >
-              <Play className="size-7 translate-x-0.5" fill="currentColor" />
-            </button>
-          )}
-
-          {timerState === 'running' && (
-            <button onClick={onPause} className={mainButton} aria-label="Pause timer (Spacebar)">
+        {/* Main control button. One element for start, pause and resume, so
+            the edge light keeps its place: pausing freezes it where it is. */}
+        {(timerState !== 'idle' || hasCategories) && (
+          <button
+            onClick={
+              timerState === 'running' ? onPause : timerState === 'paused' ? onResume : onStart
+            }
+            disabled={timerState === 'idle' && !selectedCategory}
+            className={cn(
+              mainButton,
+              'disabled:opacity-50 disabled:cursor-not-allowed',
+              timerState === 'paused' && 'glass-sweep-paused',
+              celebrate && 'glass-sweep-celebrate',
+              celebrate === 'rest' && 'glass-sweep-rest',
+            )}
+            aria-label={
+              timerState === 'running'
+                ? 'Pause timer (Spacebar)'
+                : timerState === 'paused'
+                  ? 'Resume timer (Spacebar)'
+                  : 'Start timer (Spacebar)'
+            }
+          >
+            {timerState === 'running' ? (
               <Pause className="size-7" fill="currentColor" />
-            </button>
-          )}
-
-          {timerState === 'paused' && (
-            <button onClick={onResume} className={mainButton} aria-label="Resume timer (Spacebar)">
+            ) : (
               <Play className="size-7 translate-x-0.5" fill="currentColor" />
-            </button>
-          )}
-        </div>
+            )}
+          </button>
+        )}
 
         {/* Reset button */}
         {timerState === 'paused' && (
