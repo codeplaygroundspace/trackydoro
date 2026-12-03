@@ -32,7 +32,16 @@ export function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+        <ChevronDown
+          className={cn(
+            'size-4 shrink-0 text-muted-foreground',
+            'transition-[rotate,translate,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+            // Nudges down on hover, flips smoothly when open.
+            'group-enabled:group-hover:translate-y-0.5 group-enabled:group-hover:text-foreground',
+            'group-data-[state=open]:rotate-180 group-data-[state=open]:translate-y-0 group-data-[state=open]:text-foreground',
+            'motion-reduce:transition-none',
+          )}
+        />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
