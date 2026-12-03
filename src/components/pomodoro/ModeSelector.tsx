@@ -27,7 +27,7 @@ export function ModeSelector({ currentMode, timerState, onSwitchMode }: ModeSele
   const disabled = timerState !== 'idle';
 
   return (
-    <div className="flex justify-center gap-2 mb-8">
+    <div className="flex flex-wrap justify-center gap-2 mb-8">
       <button
         onClick={() => onSwitchMode('pomodoro')}
         disabled={disabled}
@@ -115,6 +115,8 @@ function BreakButton({
       className={cn(
         'relative',
         modeButton(active, disabled),
+        // The long break is twice as wide as the short one.
+        mode === 'shortBreak' ? 'w-26' : 'w-52 max-w-full',
         expanded && 'border-transparent bg-transparent hover:bg-transparent',
       )}
       aria-label={`Switch to ${label} mode, ${minutes} minutes`}
@@ -127,8 +129,8 @@ function BreakButton({
         {expanded && (
           <motion.span
             aria-hidden="true"
-            className="glass absolute -inset-y-px -left-px z-10 flex items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-3 pr-3.5 text-sm"
-            style={{ backgroundColor: 'var(--popover)' }}
+            className="glass absolute -inset-y-px -left-px z-10 flex items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-3 pr-3.5 text-sm"
+            style={{ backgroundColor: 'var(--popover)', minWidth: expanded.from + 2 }}
             initial={{ width: expanded.from, opacity: 0 }}
             animate={{ width: 'auto', opacity: 1, transition: grow }}
             exit={{ width: expanded.from, opacity: 0, transition: shrink }}
